@@ -352,7 +352,36 @@ $('los').onclick=()=>{if(Number.isNaN(zaehler($('anf0').value))){$('anf0').focus
 $('anf').oninput=$('ende').oninput=$('abz').onchange=()=>{E.hand=false;rechne();laufzeit()};$('std').oninput=()=>E.hand=!!$('std').value.trim();$('rep').oninput=()=>merke();
 $('form').addEventListener('input',()=>{ohne=false;$('fehler').hidden=true;merke()});$('form').addEventListener('change',()=>merke());
 setInterval(()=>{if(E.lauf&&schritt===3)laufzeit()},15000);
-function heim(){frisch();if(D.lauf){E=D.lauf.E;for(const i of FELDER)$(i).value=D.lauf.w[i]??'';$('abz').checked=!!D.lauf.abz;datumFest=true;geh(3)}else geh(1)}
+/* Angefangenes bleibt auf dem Handy, bis es gespeichert oder verworfen ist */
+let geparkt=null,TN=null,startet=true;
+const TF=['tliter','tstand','tdatum','tnotiz'],KF=['zneu','mname','mha','mliste','nschlepper','ngeraet','hliter','hdatum','hmess'];
+let offenW='';const jetztW=()=>JSON.stringify([werte(FELDER),E.kunde,E.schlepper,E.geraet,E.felder]),geaendert=()=>jetztW()!==offenW;
+const voll=()=>E.felder.length>0||['ha','std','anf','ende','notiz','rep'].some(i=>$(i).value.trim());
+const werte=l=>Object.fromEntries(l.map(i=>[i,$(i).value])),setzW=w=>{for(const i in w)if($(i))$(i).value=w[i]??''};
+const land=l=>l.map(i=>LAND.get(i)).filter(Boolean);
+function bild(){if(schritt===3&&!E.id&&!datumFest&&voll()){$('datum').value=tag();datumFest=true}return{E:JSON.parse(JSON.stringify(E)),schritt,datumFest,w:werte(FELDER),abz:$('abz').checked,anf0:$('anf0').value,anfVon,land:land(E.felder)}}
+function hol(b){for(const f of li(b.land))if(!LAND.has(f.id))LAND.set(f.id,f);baue();E={...LEER(),...b.E};E.felder=li(E.felder).filter(feld);setzW(b.w);$('abz').checked=!!b.abz;datumFest=!!b.datumFest;anfVon=b.anfVon;$('anf0').value=b.anf0||'';V=null;geh(D.kunden.includes(E.kunde)||E.id?b.schritt:1)}
+const tvoll=()=>['tliter','tstand','tnotiz'].some(i=>$(i).value.trim());
+function entwurf(){if(startet)return;const tank=!$('tanken').hidden&&T;if(tank&&!T.id)TN=tvoll()?{schlepper:T.schlepper,w:werte(TF)}:null;
+ const seite=tank?'tanken':modus?'flaechen':!$('einstellungen').hidden?'einstellungen':!$('liste').hidden?'liste':'eintragen';
+ try{localStorage.setItem('wa-entwurf',JSON.stringify({seite,b:bild(),geparkt,TN,T:tank&&T.id?{id:T.id,schlepper:T.schlepper,w:werte(TF)}:null,k:werte(KF),zk,km,bearb:bearb&&{id:bearb.id,p:bearb.p,ids:bearb.ids,verk:bearb.verk,k:werte(['pk1','pk2'])},g:land([...new Set([...(D.lauf?.E.felder||[]),...E.felder])])}))}catch(e){}
+ if(schritt===3&&!E.lauf&&!E.id){$('loeschen').textContent='Eingabe verwerfen';$('loeschen').hidden=!voll()}if(tank&&!T.id){$('tweg').textContent='Eingabe verwerfen';$('tweg').hidden=!tvoll()}}
+function start(){let a=null;try{a=JSON.parse(localStorage.getItem('wa-entwurf'))}catch(e){}
+ try{if(a){for(const f of li(a.g))if(!LAND.has(f.id))LAND.set(f.id,f);baue()}
+  heim();if(!a){startet=false;return}geparkt=a.geparkt||null;TN=a.TN||null;
+  setzW(a.k);const b=a.b||{E:{},w:{}};let da=false;
+  if(b.E.id?D.jobs.some(j=>j.id===b.E.id):!D.lauf&&!b.E.lauf&&b.E.kunde){hol(b);da=voll();if(da&&E.schlepper&&schritt<3)geh(3);else if(!da&&schritt===1)heim()}
+  if(a.seite==='tanken'&&(a.T?D.tank.some(t=>t.id===a.T.id):a.TN)){tankAuf(a.T?D.tank.find(t=>t.id===a.T.id):null);if(a.T){T.schlepper=a.T.schlepper;setzW(a.T.w);tmasch()}da=true}
+  else if(a.seite==='flaechen'&&(a.k.zneu||a.zk&&(a.bearb||a.k.mname||a.k.mha||a.k.mliste))){zeige('flaechen');if(a.zk&&D.kunden.includes(a.zk)){waehle(a.zk);const x=a.bearb,ok=i=>feld(i)&&D.felder[i]?.kunde===zk;
+    if(x&&(x.verk?ok(x.verk):x.ids?true:!x.id||ok(x.id)&&x.p)){bearb=x.verk?{verk:x.verk}:x.ids?{ids:x.ids.filter(ok)}:{id:null};if(x.id&&!x.ids&&!x.verk){linie(x.id);bearb.p=x.p;teile();setzW(x.k)}flaechen()}}da=true}
+  else if(a.seite==='einstellungen'&&(a.km==='masch'&&(a.k.nschlepper||a.k.ngeraet)||a.km==='hof'&&(a.k.hliter||a.k.hmess))){zeige('einstellungen');kachel(a.km);da=true}
+  if(da)melde('Deine Eingabe ist noch da. Bitte noch speichern')
+ }catch(e){console.warn(e);setz('wa-entwurf','');geparkt=TN=null;heim();zeige('eintragen')}
+ startet=false;entwurf()}
+addEventListener('input',()=>entwurf());addEventListener('change',()=>entwurf());for(const n of['click','pointerup','submit'])addEventListener(n,()=>setTimeout(entwurf));
+addEventListener('pagehide',()=>entwurf());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;const a=document.activeElement;if(a?.closest?.('#mschlepper,#mgeraet')||a?.id==='bname'||a?.id==='hmin')a.blur();entwurf()});
+function heim(){frisch();if(D.lauf){E=D.lauf.E;for(const i of FELDER)$(i).value=D.lauf.w[i]??'';$('abz').checked=!!D.lauf.abz;datumFest=true;geh(3)}else if(geparkt){const g=geparkt;geparkt=null;hol(g)}else geh(1)}
 const REGEL=[[/spritz/,'Spritzen'],[/drill|säm|saat|einzelkorn/,'Säen'],[/leger|legem/,'Legen'],[/roder/,'Roden'],[/dresch/,'Dreschen'],[/häcks/,'Häckseln'],[/gülle|fass|schlepps/,'Gülle fahren'],[/miststreu/,'Mist streuen'],[/dünger|streuer/,'Düngen'],[/grubber/,'Grubbern'],[/scheiben|egge/,'Eggen'],[/pflug/,'Pflügen'],[/walze/,'Walzen'],[/hacke|striegel/,'Hacken'],[/mulch/,'Mulchen'],[/press/,'Pressen'],[/wickel/,'Wickeln'],[/schwad/,'Schwaden'],[/wender/,'Wenden'],[/mähw|mäher/,'Mähen'],[/anhänger|kipper|wagen|mulde|dolly|tieflader/,'Fahren'],[/lader/,'Laden']];
 const rate=n=>(REGEL.find(([m])=>m.test(String(n||'').toLowerCase()))||[])[1]||'';
 const ableiten=()=>{const g=E.geraet;return g&&g!==OHNE?(D.geraete.find(x=>x[0]===g)||[])[1]||rate(g)||g:D.solo[E.schlepper]||rate(E.schlepper)||'Nur Schlepper'};
@@ -478,14 +507,14 @@ $('form').onsubmit=e=>{e.preventDefault();if(E.lauf)rechne();if(!datumFest&&!E.i
  const ha=lies($('ha').value),std=lies($('std').value),anf=zaehler($('anf').value),ende=zaehler($('ende').value),m=Number.isNaN(anf)||Number.isNaN(ende)?'Betriebsstunden bitte als Zahl, z. B. 3124,5.':anf!==null&&ende!==null&&ende<anf?'Die Betriebsstunden am Ende sind kleiner als am Anfang.':E.lauf&&std===null?'Bitte die Stunden eintragen.':Number.isNaN(ha)||Number.isNaN(std)?'Fläche und Stunden bitte als Zahl, z. B. 2,5.':ha===null&&std===null?'Bitte Schläge antippen oder ha oder Stunden eintragen.':!$('datum').value?'Bitte ein Datum wählen.':'';
  if(m){$('fehler').textContent=m;$('fehler').hidden=false;$('fehler').scrollIntoView({block:'center'});return}
  const f1=nurStd()?'':ha===null?'ha':std===null?'Stunden':'';if(f1&&!ohne){ohne=true;$('fehler').textContent=`Bei ${$('arbeit').value.trim()||ableiten()} fehlen noch die ${f1}. Trotzdem speichern? Dann noch einmal antippen.`;$('fehler').hidden=false;$('fehler').scrollIntoView({block:'center'});return}
- const vor=JSON.stringify(D),war=!!E.id,j={id:E.id||'j'+neuId(),wer:D.jobs.find(x=>x.id===E.id)?.wer||ich,kunde:E.kunde,schlepper:E.schlepper||'',geraet:E.geraet||'',arbeit:$('arbeit').value.trim()||ableiten(),felder:E.felder,ha,std,anf,ende,pause:Math.round(halte()[0]),reparatur:Math.round(halte()[1]),datum:$('datum').value,notiz:$('notiz').value.trim(),rep:$('rep').value.trim()};
+ const vor=JSON.stringify(D),war=!!E.id,neuB=war||E.lauf?null:bild(),j={id:E.id||'j'+neuId(),wer:D.jobs.find(x=>x.id===E.id)?.wer||ich,kunde:E.kunde,schlepper:E.schlepper||'',geraet:E.geraet||'',arbeit:$('arbeit').value.trim()||ableiten(),felder:E.felder,ha,std,anf,ende,pause:Math.round(halte()[0]),reparatur:Math.round(halte()[1]),datum:$('datum').value,notiz:$('notiz').value.trim(),rep:$('rep').value.trim()};
  if(E.lauf)D.lauf=null;
  for(const f of j.felder){behalte(f);if(!D.felder[f])D.felder[f]={kunde:j.kunde,name:''}}
- D.jobs=D.jobs.filter(x=>x.id!==j.id).concat(j);sichern();heim();liste();if(war)zeige('liste');melde(`Gespeichert: ${j.arbeit} für ${j.kunde}`,vor)};
-$('loeschen').onclick=()=>{const vor=JSON.stringify(D);if(E.lauf){D.lauf=null;sichern();heim();return melde('Auftrag verworfen',vor)}D.jobs=D.jobs.filter(x=>x.id!==E.id);sichern();heim();zeige('liste');melde('Eintrag gelöscht',vor)};
-let uhr,alt;
-function melde(t,vor){$('mtext').textContent=t;alt=vor;$('mknopf').hidden=!vor;$('meldung').hidden=false;clearTimeout(uhr);uhr=setTimeout(()=>$('meldung').hidden=true,6000)}
-$('mknopf').onclick=()=>{D=JSON.parse(alt);bearb=null;baue();sichern();$('meldung').hidden=true;heim();liste();if(modus)flaechen();if(!$('einstellungen').hidden)einst()};
+ D.jobs=D.jobs.filter(x=>x.id!==j.id).concat(j);sichern();heim();liste();if(war)zeige('liste');melde(`Gespeichert: ${j.arbeit} für ${j.kunde}`,vor);altB=neuB};
+$('loeschen').onclick=()=>{if(!E.id&&!E.lauf){const b=bild();heim();return melde('Eingabe verworfen',()=>hol(b))}const vor=JSON.stringify(D);if(E.lauf){D.lauf=null;sichern();heim();return melde('Auftrag verworfen',vor)}D.jobs=D.jobs.filter(x=>x.id!==E.id);sichern();heim();zeige('liste');melde('Eintrag gelöscht',vor)};
+let uhr,alt,altB=null;
+function melde(t,vor){$('mtext').textContent=t;alt=vor;altB=null;$('mknopf').hidden=!vor;$('meldung').hidden=false;clearTimeout(uhr);uhr=setTimeout(()=>$('meldung').hidden=true,6000)}
+$('mknopf').onclick=()=>{if(typeof alt==='function'){const f=alt;$('meldung').hidden=true;f();return}const nb=altB;D=JSON.parse(alt);bearb=null;baue();sichern();$('meldung').hidden=true;heim();if(nb&&!D.lauf)hol(nb);liste();if(modus)flaechen();if(!$('einstellungen').hidden)einst()};
 
 /* Liste */
 const isoTag=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -503,8 +532,8 @@ function liste(){zeitraum();const opt=(el,l)=>{const v=el.value;el.innerHTML='<o
  $('eintraege').innerHTML=neueste(J.concat(K)).map(j=>j.liter?`<button class="eintrag" data-tank="${esc(j.id)}"><strong>Getankt: ${z(j.liter)} l</strong><span>${dt(j.datum)}${j.stand!=null?' · Betriebsstd. '+z(j.stand):''}</span><span>${esc([j.schlepper,vtext(j),j.notiz,j.wer].filter(Boolean).join(' · '))}</span></button>`:`<button class="eintrag" data-id="${esc(j.id)}"><strong>${esc(j.arbeit)} für ${esc(j.kunde)}</strong><span>${dt(j.datum)} · ${menge(j.ha,j.std)}</span><span>${esc([maschine(j),j.felder.length?(j.felder.map(i=>D.felder[i]?.name).filter(Boolean).join(', ')||zahl(j.felder.length)):'',j.anf!=null&&j.ende!=null?`Betriebsstd. ${z(j.anf)} bis ${z(j.ende)}`:'',j.pause?'Pause '+std(j.pause):'',j.reparatur||j.rep?'Reparatur '+std(j.reparatur||0)+(j.rep?': '+j.rep:''):'',j.notiz,j.wer,j.bsp?'Beispiel':''].filter(Boolean).join(' · '))}</span></button>`).join('');}
 for(const i of['fkunde','farbeit','fmaschine','fzeit'])$(i).onchange=liste;
 $('fvon').onchange=$('fbis').onchange=()=>{$('fzeit').value='e';liste()};
-$('eintraege').onclick=e=>{const k=e.target.closest('.eintrag');if(k?.dataset.tank)return tankAuf(D.tank.find(t=>t.id===k.dataset.tank));const j=k&&D.jobs.find(x=>x.id===k.dataset.id);if(!j)return;frisch();E={id:j.id,kunde:j.kunde,schlepper:j.schlepper||null,geraet:j.geraet||null,felder:j.felder.slice(),pause:j.pause,reparatur:j.reparatur};for(const i of['anf','ende'])$(i).value=j[i]==null?'':String(j[i]).replace('.',',');
- $('ha').value=j.ha===null?'':z(j.ha);$('std').value=j.std===null?'':z(j.std);$('arbeit').value=j.arbeit;$('datum').value=j.datum;$('notiz').value=j.notiz;$('rep').value=j.rep||'';zeige('eintragen');geh(3)};
+$('eintraege').onclick=e=>{const k=e.target.closest('.eintrag');if(k?.dataset.tank)return tankAuf(D.tank.find(t=>t.id===k.dataset.tank));const j=k&&D.jobs.find(x=>x.id===k.dataset.id);if(!j)return;if(!E.id&&!E.lauf&&voll())geparkt=bild();frisch();E={id:j.id,kunde:j.kunde,schlepper:j.schlepper||null,geraet:j.geraet||null,felder:j.felder.slice(),pause:j.pause,reparatur:j.reparatur};for(const i of['anf','ende'])$(i).value=j[i]==null?'':String(j[i]).replace('.',',');
+ $('ha').value=j.ha===null?'':z(j.ha);$('std').value=j.std===null?'':z(j.std);$('arbeit').value=j.arbeit;$('datum').value=j.datum;$('notiz').value=j.notiz;$('rep').value=j.rep||'';zeige('eintragen');geh(3);offenW=jetztW()};
 $('kopieren').onclick=async()=>{const t=neueste(treffer().concat(getankt())).map(j=>j.liter?[dt(j.datum),`Getankt ${z(j.liter)} l`,j.schlepper,j.notiz].filter(Boolean).join(' | '):[dt(j.datum),j.kunde,j.arbeit,menge(j.ha,j.std),maschine(j),j.pause?'Pause '+std(j.pause):'',j.reparatur||j.rep?'Reparatur '+std(j.reparatur||0)+(j.rep?': '+j.rep:''):'',j.notiz].filter(Boolean).join(' | ')).join('\n');try{await navigator.clipboard.writeText(t);melde('Liste kopiert')}catch(e){melde('Kopieren hat nicht geklappt')}};
 /* Tanken */
 let T=null;
@@ -517,13 +546,14 @@ const vtext=t=>{const a=seit(t),b=jeHa(t),f=n=>z(Math.round(n*10)/10);return a?`
 const ts=x=>x.datum+x.id.slice(1,9);
 function bestand(){const m=[...D.hof.filter(h=>h.art==='stand')].sort((a,b)=>ts(b).localeCompare(ts(a)))[0];if(!m)return null;const nach=l=>l.filter(x=>ts(x)>ts(m)).reduce((s,x)=>s+x.liter,0);return Math.round(m.liter+nach(D.hof.filter(h=>h.art==='lief'))-nach(D.tank))}
 const knapp=b=>b!==null&&D.hofmin&&b<D.hofmin;
-function tankAuf(t){const b=bestand();$('thof').textContent=b===null?'':`Im Hoftank: ca. ${z(b)} l${knapp(b)?', bitte nachbestellen':''}`;$('thof').className=knapp(b)?'knapp':'';zeige('eintragen');T={id:t?.id||null,schlepper:t?.schlepper||E.schlepper||null};$('tliter').value=t?z(t.liter).replace(/\./g,''):'';$('tstand').value=t?.stand!=null?String(t.stand).replace('.',','):'';$('tdatum').value=t?.datum||tag();$('tnotiz').value=t?.notiz||'';$('tweg').hidden=!t;tmasch();$('eintragen').hidden=true;$('tanken').hidden=false;$('tanken').scrollTop=0}
+function tankAuf(t){const b=bestand();$('thof').textContent=b===null?'':`Im Hoftank: ca. ${z(b)} l${knapp(b)?', bitte nachbestellen':''}`;$('thof').className=knapp(b)?'knapp':'';zeige('eintragen');T={id:t?.id||null,schlepper:t?.schlepper||E.schlepper||null};$('tliter').value=t?z(t.liter).replace(/\./g,''):'';$('tstand').value=t?.stand!=null?String(t.stand).replace('.',','):'';$('tdatum').value=t?.datum||tag();$('tnotiz').value=t?.notiz||'';$('tweg').textContent='Eintrag löschen';$('tweg').hidden=!t;if(!t&&TN){T.schlepper=TN.schlepper;setzW(TN.w)}tmasch();$('eintragen').hidden=true;$('tanken').hidden=false;$('tanken').scrollTop=0}
+const leerT=()=>{TN=null;for(const i of['tliter','tstand','tnotiz'])$(i).value=''};
 function tmasch(){$('tmasch').innerHTML=[...new Set(D.schlepper.concat(T.schlepper||[]))].map(n=>`<button type="button" data-n="${esc(n)}" aria-pressed="${n===T.schlepper}">${esc(n)}</button>`).join('')}
 $('tmasch').onclick=e=>{const b=e.target.closest('button');if(b){T.schlepper=b.dataset.n;tmasch()}};
 $('tank1').onclick=$('tank2').onclick=()=>tankAuf();$('tzurueck').onclick=()=>zeige(T.id?'liste':'eintragen');
 $('tform').onsubmit=e=>{e.preventDefault();const l=zaehler($('tliter').value),st=zaehler($('tstand').value);if(!T.schlepper)return melde('Bitte die Maschine antippen');if(!(l>0))return melde('Bitte die Liter als Zahl eintragen');if(Number.isNaN(st))return melde('Betriebsstunden bitte als Zahl');if(!$('tdatum').value)return melde('Bitte ein Datum wählen');
- const vor=JSON.stringify(D),t={id:T.id||'t'+neuId(),wer:D.tank.find(x=>x.id===T.id)?.wer||ich,schlepper:T.schlepper,liter:l,stand:st,datum:$('tdatum').value,notiz:$('tnotiz').value.trim()};D.tank=D.tank.filter(x=>x.id!==t.id).concat(t);sichern();liste();zeige(T.id?'liste':'eintragen');{const b=bestand();melde([`${z(l)} l getankt`,vtext(t),b!==null?`Hoftank ${knapp(b)?'nur noch':'noch'} ${z(b)} l`:''].filter(Boolean).join(', '),vor)}};
-$('tweg').onclick=()=>{const vor=JSON.stringify(D);D.tank=D.tank.filter(x=>x.id!==T.id);sichern();zeige('liste');melde('Eintrag gelöscht',vor)};
+ const vor=JSON.stringify(D),t={id:T.id||'t'+neuId(),wer:D.tank.find(x=>x.id===T.id)?.wer||ich,schlepper:T.schlepper,liter:l,stand:st,datum:$('tdatum').value,notiz:$('tnotiz').value.trim()};D.tank=D.tank.filter(x=>x.id!==t.id).concat(t);sichern();liste();if(!T.id)leerT();zeige(T.id?'liste':'eintragen');{const b=bestand();melde([`${z(l)} l getankt`,vtext(t),b!==null?`Hoftank ${knapp(b)?'nur noch':'noch'} ${z(b)} l`:''].filter(Boolean).join(', '),vor)}};
+$('tweg').onclick=()=>{if(!T.id){const b={schlepper:T.schlepper,w:werte(TF)};leerT();zeige('eintragen');return melde('Eingabe verworfen',()=>{TN=b;tankAuf()})}const vor=JSON.stringify(D);D.tank=D.tank.filter(x=>x.id!==T.id);sichern();zeige('liste');melde('Eintrag gelöscht',vor)};
 
 /* Einstellungen */
 let km=false;
@@ -550,10 +580,10 @@ for(const art of['schlepper','geraet']){$('n'+art+'ok').onclick=()=>{const i=$('
 function zeige(v){gross(false);$('tanken').hidden=true;$('meldung').hidden=true;for(const i of['eintragen','flaechen','liste','einstellungen']){$(i).hidden=i!==v;$('n'+i)?.removeAttribute('aria-current')}$('n'+(v==='flaechen'?'einstellungen':v)).setAttribute('aria-current','page');
  const m=v==='flaechen';bearb=null;if(m)zk=null;if(m!==modus){modus=m;V=null;if(m)$('fkarte').append($('karte'));else $('schritt3').insertBefore($('karte'),$('feldbox'))}
  if(m)flaechen();else if(v==='liste')liste();else if(v==='einstellungen')kachel(false);else if(schritt===2)maschinen();else if(schritt===3){karte();stand()}else if(schritt===1)kunden()}
-$('neintragen').onclick=()=>{if(E.id)heim();zeige('eintragen')};$('nliste').onclick=()=>zeige('liste');$('kbetr').onclick=()=>zeige('flaechen');$('bez').onclick=()=>zeige('einstellungen');$('neinstellungen').onclick=()=>zeige('einstellungen');
+$('neintragen').onclick=()=>{const b=E.id&&geaendert()?bild():null;if(E.id)heim();zeige('eintragen');if(b)melde('Änderung nicht gespeichert',()=>{if(!E.id&&!E.lauf&&voll())geparkt=bild();hol(b)})};$('nliste').onclick=()=>zeige('liste');$('kbetr').onclick=()=>zeige('flaechen');$('bez').onclick=()=>zeige('einstellungen');$('neinstellungen').onclick=()=>zeige('einstellungen');
 
 const ro=new ResizeObserver(()=>{if(schritt===3)sicht()});ro.observe(svg);
-frisch();liste();heim();verbinde();
+frisch();liste();start();verbinde();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
