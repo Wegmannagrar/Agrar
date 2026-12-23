@@ -1,6 +1,6 @@
 // Hält die App selbst auf dem Handy bereit, damit sie auch im Funkloch startet.
-const NAME = 'wegmann-3';
-const DATEIEN = ['./', 'index.html', 'config.js', 'polygon-clipping.js', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png'];
+const NAME = 'wegmann-5';
+const DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
