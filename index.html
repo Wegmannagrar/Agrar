@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wegmann Agrar</title>
+<meta name="description" content="Wegmann Agrar, Arbeitstagebuch">
+<meta name="theme-color" content="#2f5142">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Wegmann Agrar">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121a14);--ink:light-dark(#16241a,#eef3ea);--dim:light-dark(#55655a,#a9b8ac);--line:light-dark(#d5ddd5,#324036);--soft:light-dark(#eff3ec,#1d2820);--btn:light-dark(#e4eee7,#22342b);--btnl:light-dark(#bcd1c3,#3b5447);--raps:light-dark(#2f5142,#467560);--rapsink:#fff;--rot:light-dark(#b3261e,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}html{-webkit-tap-highlight-color:transparent}#anftext{font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Barlow","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:20px;line-height:1.1}h2{font-size:26px;line-height:1.1}h3{font-size:16px;color:var(--dim);margin:18px 0 8px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:46px;border-radius:10px;border:1px solid var(--btnl);background:var(--btn);padding:8px 14px}
+button.haupt{background:var(--raps);color:var(--rapsink);border-color:var(--raps);font-weight:600;min-height:54px;width:100%;font-size:18px}
+button.haupt:disabled{background:var(--soft);color:var(--dim);border-color:var(--line);cursor:default}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+label{display:block;font-weight:600}label span{font-weight:400;color:var(--dim)}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.kopf{background:var(--raps);color:var(--rapsink);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kopf p{font-size:14px;text-align:right}.kopf h1{display:flex;align-items:center;gap:10px;flex:none}.kopf h1 svg{width:34px;height:34px;border-radius:8px;flex:none}
+main{position:relative;overflow:hidden}
+.seite{position:absolute;inset:0;overflow:auto;padding:0 16px 24px;background:var(--bg)}
+.seite>*{max-width:760px;margin-inline:auto}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);background:var(--bg)}
+nav button{padding:8px 2px;font-size:15px;border:0;border-radius:0;min-height:54px;background:none;font-weight:600;color:var(--dim)}
+nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 4px 0 var(--raps)}
+.weg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0 16px}
+.weg3 button{align-self:start;border:0;border-radius:0;border-top:5px solid var(--line);padding:6px 0;text-align:left;font-size:14px;line-height:1.25;color:var(--dim);background:none;min-height:52px}
+.weg3 button b{display:block;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+.weg3 button.da{border-color:var(--raps)}.weg3 button:disabled{cursor:default}
+.gross{display:grid;gap:10px}
+.gross button{min-height:62px;font-size:20px;font-weight:600;text-align:left;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gross button span{font-size:14px;font-weight:400;color:var(--dim);text-align:right}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}
+.wahl button[aria-pressed=true]{background:var(--raps);color:#fff;border-color:var(--raps);font-weight:600}
+.neu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.plus{color:var(--dim);border-style:dashed}
+.leise{width:100%;margin-top:10px}input.gr{font-size:24px;font-weight:600;min-height:56px;margin-top:4px}
+.unten{position:sticky;bottom:-24px;background:var(--bg);padding:14px 0 24px;margin-top:14px;margin-bottom:-24px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 180 180"><circle cx="90" cy="90" r="84" fill="#153f23" stroke="#f0c45a" stroke-width="6"/><g transform="translate(90 90) scale(1.45) translate(-90 -82)"><clipPath id="boL"><rect x="20" y="40" width="140" height="64.500"/></clipPath><g clip-path="url(#boL)"><circle cx="108" cy="72" r="11.5" fill="#f2c65c"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(-86.0 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(-64.5 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(-43.0 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(-21.5 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(0.0 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(21.5 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(43.0 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(64.5 108 72)"/><path d="M108 56.9v-4.8" stroke="#f2c65c" stroke-width="2.4" stroke-linecap="round" transform="rotate(86.0 108 72)"/><path d="M60 104V80C76 74 98 73 112 75.5C122 78 128 90 129.500 104z" fill="#153f23" stroke="#153f23" stroke-width="4.500"/><clipPath id="hcL"><path d="M60 104V80C76 74 98 73 112 75.5C122 78 128 90 129.500 104z"/></clipPath><path d="M60 104V80C76 74 98 73 112 75.5C122 78 128 90 129.500 104z" fill="#fff"/><g clip-path="url(#hcL)"><path d="M107.1 74C95.5 84 60.0 92 21 108L26.9 108C66.0 92 97.4 84 108.1 74z" fill="#153f23"/><path d="M108.0 74C100.0 84 74.0 92 38 108L44.5 108C80.0 92 102.0 84 109.0 74z" fill="#153f23"/><path d="M108.9 74C104.5 84 88.0 92 55 108L62.1 108C94.0 92 106.6 84 109.9 74z" fill="#153f23"/><path d="M109.8 74C109.0 84 102.0 92 72 108L79.7 108C108.0 92 111.2 84 110.8 74z" fill="#153f23"/><path d="M110.7 74C113.5 84 116.0 92 89 108L97.3 108C122.0 92 115.8 84 111.7 74z" fill="#153f23"/><path d="M111.6 74C118.0 84 130.0 92 106 108L114.9 108C136.0 92 120.4 84 112.6 74z" fill="#153f23"/><path d="M112.5 74C122.5 84 144.0 92 123 108L132.5 108C150.0 92 125.0 84 113.5 74z" fill="#153f23"/><path d="M113.4 74C127.0 84 158.0 92 140 108L150.1 108C164.0 92 129.6 84 114.4 74z" fill="#153f23"/></g><g fill="#153f23" stroke="#153f23" stroke-width="5.00" stroke-linejoin="round"><path transform="translate(75.09 91.52) rotate(2.3) scale(0.880)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(75.03 86.58) rotate(-3.8) scale(0.841)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(74.40 81.70) rotate(-11.2) scale(0.803)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(73.08 76.84) rotate(-19.1) scale(0.764)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(70.98 71.95) rotate(-27.2) scale(0.725)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(68.00 67.00) rotate(-34.7) scale(0.748)" d="M0 3c-3.200-3-3.200-7.500 0-11.500c3.200 4 3.200 8.500 0 11.500z"/></g><path d="M73 106C76 92 77 80 68 67" stroke="#153f23" stroke-width="6.300000000000001" fill="none"/><path d="M73 106C76 92 77 80 68 67" stroke="#f2c65c" stroke-width="1.900" fill="none"/><g fill="#f2c65c"><path transform="translate(75.09 91.52) rotate(2.3) scale(0.880)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(75.03 86.58) rotate(-3.8) scale(0.841)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(74.40 81.70) rotate(-11.2) scale(0.803)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(73.08 76.84) rotate(-19.1) scale(0.764)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(70.98 71.95) rotate(-27.2) scale(0.725)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(68.00 67.00) rotate(-34.7) scale(0.748)" d="M0 3c-3.200-3-3.200-7.500 0-11.500c3.200 4 3.200 8.500 0 11.500z"/></g><g fill="#153f23" stroke="#153f23" stroke-width="4.78" stroke-linejoin="round"><path transform="translate(61.23 87.62) rotate(-12.4) scale(0.920)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(59.93 82.72) rotate(-17.6) scale(0.886)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(58.21 78.14) rotate(-23.8) scale(0.853)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(56.04 73.94) rotate(-31.0) scale(0.819)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(53.38 70.15) rotate(-39.2) scale(0.785)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(50.22 66.83) rotate(-48.1) scale(0.751)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(46.50 64.00) rotate(-57.4) scale(0.782)" d="M0 3c-3.200-3-3.200-7.500 0-11.500c3.200 4 3.200 8.500 0 11.500z"/></g><path d="M63 106C63 88 59 72 46.5 64" stroke="#153f23" stroke-width="6.300000000000001" fill="none"/><path d="M63 106C63 88 59 72 46.5 64" stroke="#f2c65c" stroke-width="1.900" fill="none"/><g fill="#f2c65c"><path transform="translate(61.23 87.62) rotate(-12.4) scale(0.920)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(59.93 82.72) rotate(-17.6) scale(0.886)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(58.21 78.14) rotate(-23.8) scale(0.853)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(56.04 73.94) rotate(-31.0) scale(0.819)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(53.38 70.15) rotate(-39.2) scale(0.785)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(50.22 66.83) rotate(-48.1) scale(0.751)" d="M0.6 0c4.8 -.6 6.6 -4.400 6.2 -9.800c-4.2 1 -6.2 4.400 -6.2 9.800zM-0.6 0c-4.8 -.6 -6.6 -4.400 -6.2 -9.800c4.2 1 6.2 4.400 6.2 9.800z"/><path transform="translate(46.50 64.00) rotate(-57.4) scale(0.782)" d="M0 3c-3.200-3-3.200-7.500 0-11.500c3.200 4 3.200 8.500 0 11.500z"/></g></g><path d="M50 103.300h80" stroke="#fff" stroke-width="2.600"/></g></symbol></svg>
+<div class="app">
+<header class="kopf"><h1><svg viewBox="0 0 180 180" aria-hidden="true"><use href="#logo"/></svg>Wegmann Agrar</h1><p id="status" role="status">Nur auf diesem Gerät</p></header>
+<main>
+<section class="seite" id="eintragen" aria-label="Eintragen">
+<div class="weg3"><button id="s1"></button><button id="s2"></button><button id="s3"></button></div>
+
+<div id="schritt1">
+<h2 style="margin-bottom:14px">Betrieb auswählen</h2>
+<div class="gross" id="wkunde"></div>
+
+<button class="leise" id="tank1" style="margin-top:28px">Tanken eintragen</button>
+</div>
+
+<div id="schritt2" hidden>
+<h2>Maschine auswählen</h2>
+<h3>Schlepper oder Selbstfahrer</h3><div class="wahl" id="wschlepper"></div>
+<p id="leerm">Noch keine Schlepper angelegt. Das geht unter Einstellungen → Maschinen.</p><h3>Anbaugerät, freiwillig</h3><div class="wahl" id="wgeraet"></div>
+
+<label id="anfbox" style="margin-top:20px"><b id="anftext"></b> <span>freiwillig</span><input id="anf0" class="gr" inputmode="decimal" placeholder="z. B. 3124,5"></label>
+<div class="unten"><button class="haupt" id="los">Auftrag starten</button><button class="leise" id="weiter">Nachtragen, schon erledigt</button></div>
+</div>
+
+<style>
+#karte{position:relative;height:46dvh;min-height:240px;background:#4c5440;overflow:hidden;border:3px solid var(--raps);border-radius:14px}
+#karte.voll{position:fixed;inset:0;height:auto;max-width:none;z-index:5;margin:0;border:0;border-radius:0}
+#karte svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#karte #bild{pointer-events:none}#ort{fill:#2f7de1;stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:3;pointer-events:none}
+#karte path{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:.45;pointer-events:all;stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:pointer}
+#karte path:focus{outline:none}#karte path:focus-visible{stroke-opacity:1;stroke:#ff7ab8;stroke-width:4}
+#karte path.mein{fill:#1c6b50;fill-opacity:.5;stroke:#a8ecd0;stroke-opacity:1;stroke-width:2.4}
+#karte path.an{fill:#f5c800;fill-opacity:.35;stroke:#f5c800;stroke-opacity:1;stroke-width:4}
+#karte text{fill:#fff;font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#000b;stroke-linejoin:round}
+#karte #p1{fill:#f5c800;fill-opacity:.55;stroke:none;pointer-events:none}#karte #p2{fill:#3f9ce0;fill-opacity:.55;stroke:none;pointer-events:none}
+#pl{fill:none;stroke-linejoin:round;stroke:#fff;stroke-width:4;vector-effect:non-scaling-stroke;pointer-events:none}.griff.klein{fill-opacity:.75;stroke-width:1.5}.griff{fill:#fff;stroke:#16241a;stroke-width:3;vector-effect:non-scaling-stroke;cursor:move}
+.kn{position:absolute;right:10px;top:10px;display:grid;gap:8px}
+.kn button{width:46px;height:46px;padding:0;font-size:22px;line-height:1}
+.quelle{position:absolute;left:0;bottom:0;background:#000a;color:#fff;font-size:13px;padding:2px 8px;border-radius:0 6px 0 0}
+.stand{position:absolute;left:10px;top:10px;background:#000b;color:#fff;border-radius:10px;padding:8px 12px;max-width:calc(100% - 78px)}
+button.fertig{width:auto;position:absolute;left:10px;right:10px;bottom:34px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#repbox{padding-bottom:14px}.uhr{padding-bottom:14px}.uhr p{font-size:20px;font-weight:600}.uhr p span{font-weight:400;font-size:15px;color:var(--dim);display:block}
+.uhr .zwei{margin-top:10px}.uhr button{min-height:58px;font-size:18px;font-weight:600}
+.uhr button[aria-pressed=true]{background:#1261a0;border-color:#1261a0;color:#fff}#breparatur[aria-pressed=true]{background:#b3261e;border-color:#b3261e}
+.haken{display:flex;gap:10px;align-items:center;font-weight:400}.haken input{width:24px;min-height:24px;flex:none}.erg{font-weight:600}
+#form .unten{position:static;padding-top:4px;margin-top:0}
+#form{display:grid;gap:14px;padding-top:14px}
+.fehler{color:var(--rot);font-weight:600}
+.rot{color:var(--rot);width:100%;margin-top:10px}
+</style>
+<div id="schritt3" hidden>
+<div class="uhr" id="uhr" hidden><p id="lauftext"></p><div class="zwei"><button id="bpause" aria-pressed="false">Pause</button><button id="breparatur" aria-pressed="false">Reparatur</button></div><button class="leise" id="tank2">Tanken</button></div>
+<label id="repbox" hidden>Was war kaputt? <span>freiwillig</span><input id="rep" maxlength="200" placeholder="z. B. Düse gewechselt"></label>
+<div id="karte">
+<svg id="svg" role="group" aria-label="Luftbild mit Schlägen"><g id="bild"></g><g id="welt"></g><circle id="ort" style="display:none"/><g id="plan" style="display:none"><path id="p1"/><path id="p2"/><polyline id="pl"/><text id="t1"></text><text id="t2"></text><g id="griffe"></g></g></svg>
+<p class="stand" id="stand"></p>
+<div class="kn"><button id="plus" aria-label="Näher heran">+</button><button id="minus" aria-label="Weiter weg">−</button><button id="hier" aria-label="Mein Standort">◎</button><button id="voll" aria-label="Karte groß oder klein">⤢</button></div>
+<button class="haupt fertig" id="fertig" hidden>Fertig</button>
+<p class="quelle">Luftbild und Flächen: Land NRW, dl-de/by-2-0</p>
+</div>
+<div id="feldbox"><h3 id="feldtext"></h3><div class="wahl" id="feldwahl"></div></div>
+<form id="form" autocomplete="off">
+<div class="zwei"><label>Fläche in ha <span id="hafrei">freiwillig</span><input class="gr" id="ha" inputmode="decimal"></label><label>Stunden<input class="gr" id="std" inputmode="decimal"></label></div>
+<div class="zwei"><label>Betriebsstd. Anfang<input id="anf" inputmode="decimal"></label><label>Betriebsstd. Ende<input id="ende" inputmode="decimal"></label></div>
+<label class="haken" id="abzbox" hidden><input type="checkbox" id="abz"><span id="abztext"></span></label>
+<div class="zwei"><label id="arbeitbox">Arbeit <span>freiwillig</span><input id="arbeit" maxlength="60" placeholder="z. B. Schleppen"></label><label>Datum<input id="datum" type="date"></label></div>
+<label>Notiz <span>freiwillig, z. B. 24 Ballen</span><textarea id="notiz" rows="2" maxlength="300"></textarea></label>
+<p class="fehler" id="fehler" role="alert" hidden></p>
+<div class="unten"><button class="haupt" id="speichern">Speichern</button><button type="button" class="rot" id="loeschen" hidden>Eintrag löschen</button></div>
+</form>
+</div>
+</section>
+
+<style>
+#liste{padding-top:16px}
+.filter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:14px}
+.summe{background:var(--soft);border-radius:12px;padding:14px;margin-bottom:16px}
+.summe b{font-size:28px;line-height:1.1;display:inline-block;margin-right:18px}
+.summe ul{list-style:none;margin:10px 0 0;padding:0}.summe ul+ul{border-top:1px solid var(--line);padding-top:8px}.summe li span:last-child{text-align:right}.summe li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.eintrag{background:none;display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}
+.eintrag strong{display:block;font-size:17px;font-weight:600}
+.eintrag span{color:var(--dim);display:block}
+.fuss{display:flex;gap:10px;flex-wrap:wrap;padding:20px 0 30px}
+#meldung{position:absolute;left:12px;right:12px;bottom:12px;background:#16241a;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:560px;margin-inline:auto;min-height:56px}
+#meldung button{background:none;color:#a8dcc2;border:0;font-weight:600}
+</style>
+<style>
+.mfeld{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px}
+#flaechen{padding-top:16px}#flaechen .wahl{margin:12px 0}
+#fkarte #karte:not(.voll){height:44dvh}
+#bplan{padding-top:14px}#ptext{font-weight:600;margin-bottom:12px}#bplan .haupt{margin-top:14px}.teil{border-top:8px solid #f5c800;padding-top:8px}.teil.t2{border-color:#3f9ce0}.teil label+label{margin-top:10px}
+.feld .legen{color:var(--ink);margin-top:6px;padding:4px 12px;font-size:15px}#karte path.passt{stroke:#f5c800;stroke-opacity:1;stroke-width:3;stroke-dasharray:7 5}
+.feld small{display:block;color:var(--dim);font-size:14px;margin-top:3px}
+.feld{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.feld span{white-space:nowrap;font-weight:600}.feld button{color:var(--rot)}
+</style>
+<section class="seite" id="flaechen" hidden aria-label="Betrieb">
+<div id="blist"><button id="bez">Alle Einstellungen</button><h2 style="margin:16px 0 14px">Betriebe und Flächen</h2><div class="gross" id="zwahl"></div>
+<div class="neu"><input id="zneu" maxlength="60" aria-label="Neuer Betrieb" placeholder="Neuer Betrieb"><button id="zneuok">Anlegen</button></div></div>
+<div id="bdetail" hidden><button id="bzurueck">Alle Betriebe</button>
+<label style="margin:14px 0">Name des Betriebs<input class="gr" id="bname" maxlength="60"></label>
+<div id="fkarte"></div><form class="neu" id="ortform" autocomplete="off"><input id="ortsuche" maxlength="80" placeholder="Ort auf der Karte suchen" aria-label="Ort auf der Karte suchen"><button>Suchen</button></form>
+<div class="zwei" id="bwerk" style="margin-top:14px"><button id="bteilen">Schlag teilen</button><button id="bzusammen">Zusammenlegen</button></div>
+<div id="bplan" hidden><p id="ptext"></p>
+<div class="zwei" id="pteile"><div class="teil t1"><label>Teil 1 in ha<input class="gr" id="pha" inputmode="decimal"></label><label>Kultur<input id="pk1" maxlength="40"></label></div>
+<div class="teil t2"><label>Teil 2 in ha<input class="gr" id="pha2" inputmode="decimal"></label><label>Kultur<input id="pk2" maxlength="40"></label></div></div>
+<button class="haupt" id="pok"></button><button class="leise" id="pgerade" hidden>Wieder gerader Strich</button><button class="leise" id="palt" hidden>Wieder in die alten Schläge trennen</button><button class="leise" id="pab">Abbrechen</button></div>
+<h3 id="ztext"></h3><div id="zliste"></div>
+<div id="mneu"><h3>Schlag ohne Karte anlegen</h3><div class="mfeld"><input id="mname" maxlength="60" placeholder="Schlagname" aria-label="Schlagname"><input id="mha" inputmode="decimal" placeholder="ha" aria-label="Fläche in ha"><button id="mok">Anlegen</button></div><h3>Ganze Liste einfügen</h3><label><span>Ein Schlag je Zeile, erst der Name, dann die ha</span><textarea id="mliste" rows="5" placeholder="Großer Kamp 8,93&#10;Am Bach 4,5"></textarea></label><button class="leise" id="mlok">Liste übernehmen</button></div></div>
+</section>
+<section class="seite" id="liste" hidden aria-label="Liste">
+<h2>Was haben wir gemacht?</h2>
+<div class="filter">
+<label>Betrieb<select id="fkunde"></select></label>
+<label>Arbeit<select id="farbeit"></select></label>
+<label>Maschine<select id="fmaschine"></select></label>
+<label>Zeitraum<select id="fzeit"><option value="30">Letzte 30 Tage</option><option value="m0">Dieser Monat</option><option value="m1">Letzter Monat</option><option value="j0">Dieses Jahr</option><option value="j1">Letztes Jahr</option><option value="w0">Wirtschaftsjahr ab Juli</option><option value="w1">Voriges Wirtschaftsjahr</option><option value="0">Alles</option><option value="e">Eigener Zeitraum</option></select></label>
+<label>Von<input type="date" id="fvon"></label><label>Bis<input type="date" id="fbis"></label>
+</div>
+<div class="summe" id="summe" aria-live="polite"></div>
+<div id="eintraege"></div>
+<div class="fuss"><button id="kopieren">Liste als Text kopieren</button></div>
+</section>
+<style>
+#einstellungen,#tanken{padding-top:16px}#einstellungen,#flaechen,#liste{padding-bottom:96px}#tanken form{display:grid;gap:14px;margin-top:14px}
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.kacheln button{min-height:120px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-size:20px;font-weight:600;padding:14px;background:var(--btn);border-color:var(--btnl)}
+.kacheln span{font-size:14px;font-weight:400;color:var(--dim)}
+.masch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid var(--line);padding:12px 0}.masch button{color:var(--rot);grid-column:2;grid-row:1}
+.masch small{color:var(--dim);font-size:14px;align-self:center}
+#hstand{font-size:40px;font-weight:600;line-height:1.1;margin-top:12px}#hstand span{display:block;font-size:16px;font-weight:400;color:var(--dim);margin-top:6px}.knapp{color:var(--rot)!important}
+#ehof h3,#emasch h3{font-size:18px;color:var(--ink);margin-top:26px}
+</style>
+<section class="seite" id="tanken" hidden aria-label="Tanken">
+<button id="tzurueck">Zurück</button><h2 style="margin-top:16px">Tanken</h2><p id="thof" style="margin-top:6px"></p>
+<form id="tform" autocomplete="off"><fieldset style="border:0;margin:0;padding:0"><legend style="font-weight:600;margin-bottom:8px">Maschine</legend><div class="wahl" id="tmasch"></div></fieldset>
+<div class="zwei"><label>Diesel in Liter<input class="gr" id="tliter" inputmode="decimal"></label><label>Betriebsstd. <span>freiwillig</span><input class="gr" id="tstand" inputmode="decimal"></label></div>
+<div class="zwei"><label>Datum<input id="tdatum" type="date"></label><label>Notiz <span>freiwillig</span><input id="tnotiz" maxlength="200" placeholder="z. B. AdBlue"></label></div>
+<button class="haupt">Speichern</button><button type="button" class="rot" id="tweg" hidden>Eintrag löschen</button></form></section>
+<section class="seite" id="einstellungen" hidden aria-label="Einstellungen">
+<div id="ekacheln"><h2>Einstellungen</h2><div class="kacheln"><button id="kbetr">Betriebe und Flächen<span id="kbtext"></span></button><button id="kmasch">Maschinen<span id="kmtext"></span></button><button id="khof">Hoftank<span id="khtext"></span></button><button id="kkarte"><span style="font-size:20px;font-weight:600;color:var(--ink)">Karte</span><span id="kktext"></span></button><button id="kname"><span style="font-size:20px;font-weight:600;color:var(--ink)">Dieses Gerät</span><span id="kntext"></span></button></div></div>
+<div id="ehof" hidden><button id="hzurueck">Alle Einstellungen</button><h2 style="margin-top:16px">Hoftank</h2>
+<p id="hstand"></p>
+<h3>Lieferung</h3><div class="zwei"><label>Liter<input id="hliter" inputmode="decimal"></label><label>Datum<input id="hdatum" type="date"></label></div><button class="leise" id="hlief">Lieferung eintragen</button>
+<h3>Bestand gemessen</h3><div class="neu"><input id="hmess" inputmode="decimal" aria-label="Gemessener Bestand in Liter" placeholder="Liter im Tank"><button id="hmessok">Eintragen</button></div>
+<h3>Bescheid geben unter</h3><label><input id="hmin" inputmode="decimal" aria-label="Warnung unter Liter" placeholder="z. B. 500 Liter"></label>
+<h3 id="hverl">Verlauf</h3><div id="hliste"></div></div>
+<div id="emasch" hidden><button id="ezurueck">Alle Einstellungen</button><h2 style="margin-top:16px">Maschinen</h2>
+<h3>Schlepper und Selbstfahrer</h3><div id="mschlepper"></div><div class="neu"><input id="nschlepper" maxlength="60" aria-label="Neuer Schlepper" placeholder="Neuer Schlepper"><button id="nschlepperok">Anlegen</button></div>
+<h3>Anbaugeräte</h3><div id="mgeraet"></div><div class="neu"><input id="ngeraet" maxlength="60" aria-label="Neues Anbaugerät" placeholder="Neues Anbaugerät"><button id="ngeraetok">Anlegen</button></div></div>
+</section>
+<style>
+#wer{position:absolute;inset:0;background:var(--bg);z-index:6;padding:28px 20px;overflow:auto}#wer form{max-width:440px;margin-inline:auto;display:grid;gap:16px}
+</style>
+<section id="wer" hidden aria-label="Gerät einrichten"><form id="werform" autocomplete="off"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px;display:block"><h2 id="wertitel">Gerät anmelden</h2><p id="wertext"></p><label id="codebox">Code<input class="gr" id="wercode" maxlength="60" autocapitalize="characters" autocomplete="off"></label><label>Dein Name<input class="gr" id="wername" maxlength="40"></label><p class="fehler" id="werfehler" role="alert" hidden></p><button class="haupt" id="werok">Los geht's</button></form></section>
+<div id="meldung" role="status" hidden><span id="mtext"></span><button id="mknopf">Rückgängig</button></div>
+</main>
+<nav aria-label="Bereiche"><button id="neintragen" aria-current="page">Eintragen</button><button id="nliste">Liste</button><button id="neinstellungen">Einstellungen</button></nav>
+</div>
+
+<script src="config.js"></script>
+<script src="polygon-clipping.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Karte: x und y sind Längen- und Breitengrad, für NRW passend gestreckt. 1 Einheit ist gut 1 Meter. */
+const zuX=lon=>((lon-8.1)*1e5-3700)*.622,zuY=lat=>5030-(lat-51.5)*1e5,zuLon=x=>8.1+(x/.622+3700)/1e5,zuLat=y=>51.5+(5030-y)/1e5;
+const LAND=new Map();
+const tag=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dt=s=>s.split('-').reverse().join('.');
+const z=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
+const lies=s=>{s=String(s).trim();if(!s)return null;const m=/^(\d+):([0-5]\d)$/.exec(s);if(m)return+m[1]+m[2]/60;s=s.replace(',','.');return/^\d+(\.\d+)?$/.test(s)?+s:NaN};
+
+const KEY='wa-daten',OHNE='Ohne Gerät';
+let D={kunden:['Wegmann'],schlepper:[],geraete:[['Spritze',''],['Drille',''],['Düngerstreuer',''],['Grubber',''],['Pflug',''],['Mulcher',''],['Presse',''],['Anhänger',''],[OHNE,'']],jobs:[],felder:{},solo:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.jobs)D=s}catch(e){}
+const lokal=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const sichern=()=>{lokal();anstoss()};
+const neuId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let ich='';try{ich=localStorage.getItem('wa-name')||''}catch(e){}
+const std=m=>Math.floor(m/60)+':'+String(Math.round(m)%60).padStart(2,'0');
+const zaehler=t=>{t=String(t).trim();return lies(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)?t.replace(/\./g,''):t)};
+const zeit=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const neueste=l=>[...l].sort((x,y)=>y.datum.localeCompare(x.datum)||y.id.localeCompare(x.id));
+
+if(!D.felder){D.felder={};[...D.jobs].sort((x,y)=>x.datum.localeCompare(y.datum)).forEach(j=>j.felder.forEach(f=>D.felder[f]={kunde:j.kunde,name:''}))}
+D.tank??=[];D.hof??=[];D.solo??={};D.eigene??=[];D.weg??=[];
+/* Geteilte und zusammengelegte Schläge stehen in D.eigene, abgelöste in D.weg */
+let F=[],ALLE=new Map();
+const ringA=q=>q.reduce((a,[x,y],i)=>{const[u,v]=q[(i+1)%q.length];return a+x*v-u*y},0)/2;
+const flA=g=>g.reduce((a,p)=>a+p.reduce((b,q,i)=>b+(i?-1:1)*Math.abs(ringA(q)),0),0);
+const mitte=g=>{if(!g.length)return[0,0];const q=g.map(p=>p[0]).sort((a,b)=>Math.abs(ringA(b))-Math.abs(ringA(a)))[0];let x=0,y=0;q.forEach(([a,b],i)=>{const[u,v]=q[(i+1)%q.length],c=a*v-u*b;x+=(a+u)*c;y+=(b+v)*c});const A=6*ringA(q);return[x/A,y/A]};
+const pfad=g=>g.flat().map(q=>'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z').join('');
+const kiste=g=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of g)for(const[x,y]of p[0]||[]){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[a,b,c,d]};
+const drin=(x,y,g)=>g.some(p=>p.reduce((s,q)=>{for(let i=0,j=q.length-1;i<q.length;j=i++){const[a,b]=q[i],[c,d]=q[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)s=!s}return s},false));
+function baue(){D.eigene??=[];D.weg??=[];const eig=D.eigene.map(f=>{const[cx,cy]=mitte(f.g);return{...f,cx,cy,kb:kiste(f.g)}}),weg=new Set(D.weg),da=eig.filter(f=>f.g.length&&!weg.has(f.id)),ids=new Set(eig.map(f=>f.id));
+ ALLE=new Map([...LAND].concat(eig.map(f=>[f.id,f])));
+ /* Flächen vom Land ausblenden, wo schon ein eigener Schlag liegt */
+ F=[...ALLE.values()].filter(f=>!weg.has(f.id)&&(ids.has(f.id)||!da.some(e=>f.cx>e.kb[0]&&f.cx<e.kb[2]&&f.cy>e.kb[1]&&f.cy<e.kb[3]&&drin(f.cx,f.cy,e.g))))}
+/* Flächen, die benutzt werden, fest bei uns speichern */
+const behalte=id=>{const f=LAND.get(id);if(f&&!D.eigene.some(e=>e.id===id))D.eigene.push({id,k:f.k,ha:f.ha,g:f.g,j:f.j})};
+baue();const feld=i=>ALLE.get(i);
+let modus=false,zk=null,bearb=null;
+const wer=()=>modus?zk:E.kunde,von=k=>F.filter(f=>D.felder[f.id]?.kunde===k),name=f=>D.felder[f.id]?.name||'';
+const summe=l=>Math.round(l.reduce((s,f)=>s+f.ha,0)*100)/100,zahl=n=>n===1?'1 Schlag':n+' Schläge';
+
+/* Ablauf */
+const LEER=()=>({id:null,kunde:null,schlepper:null,geraet:null,felder:[]});
+let ohne=false,E=LEER(),schritt=1,datumFest=false;
+const geh=n=>{$('meldung').hidden=true;schritt=n;for(const i of[1,2,3])$('schritt'+i).hidden=i!==n;if(n!==3)gross(false);kopf();if(n===1)kunden();if(n===2)maschinen();if(n===3){ohne=false;$('hafrei').hidden=!nurStd();$('arbeitbox').hidden=!E.id||$('arbeit').value===ableiten();laufzeit();karte();stand()}$('eintragen').scrollTop=0};
+const maschine=j=>[j.schlepper,j.geraet&&j.geraet!==OHNE?j.geraet:''].filter(Boolean).join(' + ');
+function kopf(){const t=[['1. Betrieb',E.kunde],['2. Maschine',schritt>1&&maschine(E)],['3. Fläche','']];
+ t.forEach(([a,w],i)=>{const k=$('s'+(i+1));k.innerHTML=a+`<b>${esc(w||'')}</b>`;k.className=i<schritt?'da':'';k.disabled=i+1>schritt&&!(i===1&&E.kunde)&&!(i===2&&E.kunde&&E.schlepper);if(i+1===schritt)k.setAttribute('aria-current','step');else k.removeAttribute('aria-current')})}
+for(const n of[1,2,3])$('s'+n).onclick=()=>geh(n);
+function kunden(){$('wkunde').innerHTML=D.kunden.map(k=>{const l=neueste(D.jobs.filter(j=>j.kunde===k))[0];return`<button data-k="${esc(k)}">${esc(k)}<span>${l?'zuletzt '+esc(l.arbeit)+'<br>'+dt(l.datum):''}</span></button>`}).join('')}
+function nimm(k){E.kunde=k;merke();if(!E.id&&!E.schlepper){const l=neueste(D.jobs.filter(j=>j.kunde===k&&j.schlepper))[0];if(l){E.schlepper=l.schlepper;E.geraet=l.geraet}}geh(2)}
+$('wkunde').onclick=e=>{const t=e.target.closest('button');if(t)nimm(t.dataset.k)};
+const finde=(l,n)=>l.find(x=>x.toLowerCase()===n.toLowerCase());
+
+function maschinen(){$('leerm').hidden=!!D.schlepper.length;const k=(l,a)=>l.map(x=>`<button data-w="${esc(x)}" aria-pressed="${x===a}">${esc(x)}</button>`).join('');
+ $('wschlepper').innerHTML=k(D.schlepper,E.schlepper);$('wgeraet').innerHTML=k(D.geraete.map(g=>g[0]).filter(g=>g!==OHNE),E.geraet);$('weiter').disabled=$('los').disabled=!E.schlepper;
+ const neu=!E.id&&!E.lauf;$('los').hidden=!neu;$('weiter').textContent=neu?'Nachtragen, schon erledigt':'Weiter';$('anfbox').hidden=!neu||!E.schlepper;
+ if(neu&&E.schlepper!==anfVon){anfVon=E.schlepper;const l=neueste(D.jobs.filter(j=>j.schlepper===E.schlepper&&j.ende!=null))[0];$('anf0').value=l?String(l.ende).replace('.',','):''}
+ $('anftext').innerHTML=`Betriebsstunden ${esc(E.schlepper||'')} am Anfang`;kopf()}
+let anfVon=null;
+/* Laufende Arbeit */
+/* Gemeinsame Daten: jeder Eintrag ist ein eigenes Dokument. SY merkt sich den letzten gemeinsamen Stand,
+   damit eigene, noch nicht gesendete Änderungen erkannt werden. */
+const fest=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(a=>[a,x[a]])):x);
+let SK='',SY=null,FERN={},REV=0,bereit=false,laeuft=false,nochmal=false,wecker;
+const URL_=typeof SCRIPT_URL==='string'?SCRIPT_URL.trim():'';
+const les=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},setz=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+SK=les('wa-schluessel');
+try{SY=JSON.parse(localStorage.getItem('wa-stand'))}catch(e){}
+const status=t=>$('status').textContent=t;
+function flach(){const o={},n=(p,v)=>o[p]=fest(v);n('stamm/betriebe',{l:D.kunden});n('stamm/maschinen',{s:D.schlepper,g:D.geraete.map(([a,b])=>({n:a,a:b})),solo:D.solo});n('stamm/sonst',{weg:D.weg,hofmin:D.hofmin||null,ohneKarte:!!D.ohneKarte});
+ for(const j of D.jobs)if(!j.bsp)n('eintraege/'+j.id,j);for(const t of D.tank)n('tanken/'+t.id,t);for(const h of D.hof)n('hof/'+h.id,h);for(const f of D.eigene)n('eigene/'+f.id,f);for(const k in D.felder)n('felder/'+k,D.felder[k]);return o}
+const zz=v=>{v=v==null||v===''?null:Number(v);return Number.isFinite(v)?v:null},tt=v=>String(v??''),dd=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'2000-01-01',li=v=>Array.isArray(v)?v:[],idok=i=>/^[\w-]{1,60}$/.test(i);
+function entfalte(o){const teil=c=>Object.keys(o).filter(p=>p.startsWith(c+'/')&&idok(p.slice(c.length+1))).map(p=>[p.slice(c.length+1),JSON.parse(o[p])]),st=n=>o['stamm/'+n]?JSON.parse(o['stamm/'+n]):{};const m=st('maschinen'),x=st('sonst');
+ D.kunden=li(st('betriebe').l).map(tt);D.schlepper=li(m.s).map(tt);D.geraete=li(m.g).map(g=>[tt(g?.n),tt(g?.a)]);D.solo=Object.fromEntries(Object.entries(m.solo||{}).map(([a,b])=>[a,tt(b)]));D.weg=li(x.weg).map(tt);D.hofmin=zz(x.hofmin);D.ohneKarte=!!x.ohneKarte;
+ D.jobs=teil('eintraege').map(([id,j])=>({id,kunde:tt(j.kunde),schlepper:tt(j.schlepper),geraet:tt(j.geraet),arbeit:tt(j.arbeit),felder:li(j.felder).map(tt),ha:zz(j.ha),std:zz(j.std),anf:zz(j.anf),ende:zz(j.ende),pause:zz(j.pause)||0,reparatur:zz(j.reparatur)||0,datum:dd(j.datum),notiz:tt(j.notiz),rep:tt(j.rep),wer:tt(j.wer)}));
+ D.tank=teil('tanken').map(([id,t])=>({id,schlepper:tt(t.schlepper),liter:zz(t.liter)||0,stand:zz(t.stand),datum:dd(t.datum),notiz:tt(t.notiz),wer:tt(t.wer)}));D.hof=teil('hof').map(([id,h])=>({id,art:h.art==='stand'?'stand':'lief',liter:zz(h.liter)||0,datum:dd(h.datum)}));
+ D.felder=Object.fromEntries(teil('felder').map(([id,f])=>[id,{kunde:tt(f.kunde),name:tt(f.name)}]));D.eigene=teil('eigene').map(([id,f])=>({id,k:tt(f.k),ha:zz(f.ha)||0,g:li(f.g).map(p=>li(p).map(q=>li(q).map(x=>[zz(x?.[0])||0,zz(x?.[1])||0]))),...(f.aus?{aus:li(f.aus).map(tt)}:{}),...(zz(f.j)?{j:zz(f.j)}:{})}));baue()}
+const merkSY=()=>{try{localStorage.setItem('wa-stand',JSON.stringify(SY))}catch(e){}};
+function mische(){const fern=FERN;let erst=!SY;
+ if(erst)SY={};
+ const hier=flach(),neu={};if(erst&&fern['stamm/betriebe'])for(const p in hier)if(/^(stamm|felder|eigene)\//.test(p))delete hier[p];
+ for(const p of new Set([...Object.keys(hier),...Object.keys(fern)])){const l=hier[p],f=fern[p],a=SY[p];let n;if(f===undefined)n=l!==undefined&&l!==a?l:undefined;else if(l===undefined)n=a!==undefined&&f===a?undefined:f;else n=l===a?f:l;if(n!==undefined)neu[p]=n}
+ SY={...fern};merkSY();const vorher=fest(flach());bereit=true;
+ if(erst||fest(neu)!==vorher){entfalte(neu);lokal();frischAuf()}}
+function frischAuf(){$('meldung').hidden=true;const tippt=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');if(!$('liste').hidden)liste();if(modus){if(!bearb&&!tippt)flaechen()}else if(!$('einstellungen').hidden){if(!tippt)einst()}else if(schritt===1)kunden();else if(schritt===2)maschinen();else if(!P.size)karte()}
+function anstoss(){if(!SK)return;clearTimeout(wecker);wecker=setTimeout(abgleich,700)}
+async function ruf(b,ms=30000){const ab=new AbortController(),t=setTimeout(()=>ab.abort(),ms);try{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),signal:ab.signal});return await r.json()}finally{clearTimeout(t)}}
+const offenes=()=>{const h=flach();return[...Object.keys(h).filter(p=>h[p]!==SY[p]).map(p=>({p,v:h[p]})),...Object.keys(SY).filter(p=>h[p]===undefined).map(p=>({p,v:null}))]};
+async function abgleich(){if(!SK||!URL_)return;if(laeuft){nochmal=true;return}laeuft=true;nochmal=false;clearTimeout(wecker);
+ try{for(let i=0;i<30;i++){const ops=bereit?offenes().slice(0,150):[];if(ops.length)status('Speichert …');else if(!bereit)status('Lädt …');
+   const korb=ops.filter(o=>o.v===null&&/^(eintraege|tanken|hof)\//.test(o.p)).map(o=>({p:'papierkorb/'+o.p.replace('/','-'),v:fest({alt:JSON.parse(SY[o.p]),wer:ich,am:tag()})}));
+   const a=await ruf({aktion:'abgleich',schluessel:SK,seit:REV,ops:korb.concat(ops)});
+   if(!a.ok){if(a.fehler==='schluessel'){SK='';setz('wa-schluessel','');bereit=false;status('Nicht angemeldet');anmelden('Dieses Gerät ist nicht mehr angemeldet.');laeuft=false;return}throw a}
+   if(a.voll){FERN={};if(!a.docs.length)SY={}}/* Tabelle neu angelegt: Eigenes noch einmal senden statt zu löschen */
+   for(const d of a.docs)if(d.v===null)delete FERN[d.p];else FERN[d.p]=d.v;REV=a.rev;if(SY)for(const o of ops)if(o.v===null)delete SY[o.p];else SY[o.p]=o.v;
+   mische();if(!offenes().length)break}
+  status('Gespeichert')}
+ catch(e){status(e?.fehler==='server'?'Fehler im Google Script':'Offline, wird nachgeholt');console.warn(e);wecker=setTimeout(abgleich,20000)}
+ laeuft=false;if(nochmal)anstoss()}
+/* Anmelden: Code einmal je Gerät, geprüft im Google Script */
+let nurName=false;
+function maske(){$('wer').hidden=false;const zu=!nurName&&+les('wa-gesperrt')>Date.now();$('codebox').hidden=nurName||!URL_;$('wertitel').textContent=nurName||!URL_?'Wer bist du?':'Gerät anmelden';$('wertext').textContent=nurName?'So steht dein Name bei neuen Einträgen.':URL_?'Das wird auf diesem Gerät nur einmal gefragt.':'Die App ist noch nicht mit der Google-Tabelle verbunden. Einträge bleiben nur auf diesem Gerät.';
+ $('werok').disabled=zu;if(zu)werFehler(`Zu oft falsch. Wieder möglich ab ${zeit(+les('wa-gesperrt'))} Uhr.`)}
+function werFehler(t){$('werfehler').textContent=t;$('werfehler').hidden=!t}
+function anmelden(t){nurName=false;$('wername').value=ich;werFehler(t||'');maske()}
+function frage(){nurName=true;$('wername').value=ich;werFehler('');maske();$('wername').focus()}
+$('werform').onsubmit=async e=>{e.preventDefault();const n=$('wername').value.trim(),c=$('wercode').value.trim();if(!nurName&&URL_&&!c)return werFehler('Bitte den Code eingeben.');if(!n)return werFehler('Bitte deinen Namen eingeben.');
+ if(!nurName&&URL_){let id=les('wa-geraet');if(!id){id=neuId()+neuId();setz('wa-geraet',id)}$('werok').disabled=true;werFehler('');$('werok').textContent='Prüft …';let a;try{a=await ruf({aktion:'anmelden',code:c,name:n,geraet:id})}catch(x){a={fehler:'netz'}}$('werok').textContent="Los geht's";$('werok').disabled=false;
+  if(!a.ok){if(a.fehler==='code')return werFehler(`Der Code ist falsch. Noch ${a.rest===1?'1 Versuch':a.rest+' Versuche'}.`);if(a.fehler==='gesperrt'){setz('wa-gesperrt',String(a.bis));return maske()}return werFehler(a.fehler==='netz'?'Keine Verbindung. Zum Anmelden brauchst du einmal Netz.':'Fehler im Google Script: '+(a.text||''))}
+  SK=a.schluessel;setz('wa-schluessel',SK);setz('wa-gesperrt','');$('wercode').value=''}
+ ich=n;setz('wa-name',n);$('wer').hidden=true;einst();abgleich()};
+function verbinde(){if(!URL_){status('Nur auf diesem Gerät');if(!ich)anmelden();return}if(!SK){status('Nicht angemeldet');return anmelden()}status('Lädt …');abgleich()}
+addEventListener('online',()=>abgleich());document.addEventListener('visibilitychange',()=>{if(!document.hidden)abgleich()});setInterval(()=>{if(!document.hidden)abgleich()},40000);
+const FELDER=['ha','std','anf','ende','arbeit','datum','notiz','rep'];
+const merke=()=>{if(E.lauf&&D.lauf){D.lauf.E=E;D.lauf.w=Object.fromEntries(FELDER.map(i=>[i,$(i).value]));D.lauf.abz=$('abz').checked;sichern()}};
+const dauer=art=>D.lauf?D.lauf.halt.filter(h=>h.art===art).reduce((s,h)=>s+((h.bis||Date.now())-h.von)/6e4,0):0;
+const offen=()=>D.lauf&&D.lauf.halt.find(h=>!h.bis);
+const arbeitszeit=()=>Math.max(0,((offen()?.von||Date.now())-D.lauf.von)/6e4-D.lauf.halt.filter(h=>h.bis).reduce((s,h)=>s+(h.bis-h.von)/6e4,0));
+const halte=()=>E.lauf?[dauer('Pause'),dauer('Reparatur')]:[E.pause||0,E.reparatur||0];
+function laufzeit(){$('uhr').hidden=!E.lauf;$('speichern').textContent=E.lauf?'Auftrag beenden und speichern':E.id?'Änderung speichern':'Speichern';$('loeschen').hidden=!E.id&&!E.lauf;$('loeschen').textContent=E.lauf?'Auftrag verwerfen':'Eintrag löschen';
+ const [p,q]=halte().map(Math.round);$('repbox').hidden=!(q||offen()?.art==='Reparatur'&&E.lauf||$('rep').value);$('abzbox').hidden=!(p+q)||!$('anf').value||!$('ende').value;$('abztext').textContent=`Motor lief weiter: ${[p&&'Pause '+std(p),q&&'Reparatur '+std(q)].filter(Boolean).join(' und ')} abziehen`;
+ if(!E.lauf)return;rechne();const o=offen();$('lauftext').innerHTML=(o?`${o.art} seit ${zeit(o.von)} Uhr`:`Arbeitszeit ${std(arbeitszeit())}`)+`<span>${[o?`Arbeitszeit steht bei ${std(arbeitszeit())}`:`Läuft seit ${zeit(D.lauf.von)} Uhr`,p||o?.art==='Pause'?'Pause '+std(p):'',q||o?.art==='Reparatur'?'Reparatur '+std(q):''].filter(Boolean).join(' · ')}</span>`;
+ for(const a of['Pause','Reparatur']){const k=$('b'+a.toLowerCase()),an=o?.art===a;k.setAttribute('aria-pressed',an);k.textContent=an?a+' beenden':a}}
+function rechne(){const a=zaehler($('anf').value),e=zaehler($('ende').value);if(a===null||e===null||!(e>=a)){if(E.lauf&&!E.hand&&!$('ende').value)$('std').value=z(Math.round(arbeitszeit()/60*100)/100);return}if(E.hand)return;const [p,q]=halte();$('std').value=z(Math.max(0,Math.round((e-a-($('abz').checked?(p+q)/60:0))*100)/100))}
+function schalte(art){const o=offen();if(o)o.bis=Date.now();if(o?.art!==art)D.lauf.halt.push({art,von:Date.now()});laufzeit();merke()}
+$('bpause').onclick=()=>schalte('Pause');$('breparatur').onclick=()=>schalte('Reparatur');
+$('los').onclick=()=>{if(Number.isNaN(zaehler($('anf0').value))){$('anf0').focus();return melde('Betriebsstunden bitte als Zahl, z. B. 3124,5')}
+ vorschlag();$('anf').value=$('anf0').value;E.lauf=true;D.lauf={von:Date.now(),halt:[]};$('datum').value=tag();datumFest=true;merke();geh(3)};
+$('anf').oninput=$('ende').oninput=$('abz').onchange=()=>{E.hand=false;rechne();laufzeit()};$('std').oninput=()=>E.hand=!!$('std').value.trim();$('rep').oninput=()=>merke();
+$('form').addEventListener('input',()=>{ohne=false;$('fehler').hidden=true;merke()});$('form').addEventListener('change',()=>merke());
+setInterval(()=>{if(E.lauf&&schritt===3)laufzeit()},15000);
+function heim(){frisch();if(D.lauf){E=D.lauf.E;for(const i of FELDER)$(i).value=D.lauf.w[i]??'';$('abz').checked=!!D.lauf.abz;datumFest=true;geh(3)}else geh(1)}
+const REGEL=[[/spritz/,'Spritzen'],[/drill|säm|saat|einzelkorn/,'Säen'],[/leger|legem/,'Legen'],[/roder/,'Roden'],[/dresch/,'Dreschen'],[/häcks/,'Häckseln'],[/gülle|fass|schlepps/,'Gülle fahren'],[/miststreu/,'Mist streuen'],[/dünger|streuer/,'Düngen'],[/grubber/,'Grubbern'],[/scheiben|egge/,'Eggen'],[/pflug/,'Pflügen'],[/walze/,'Walzen'],[/hacke|striegel/,'Hacken'],[/mulch/,'Mulchen'],[/press/,'Pressen'],[/wickel/,'Wickeln'],[/schwad/,'Schwaden'],[/wender/,'Wenden'],[/mähw|mäher/,'Mähen'],[/anhänger|kipper|wagen|mulde|dolly|tieflader/,'Fahren'],[/lader/,'Laden']];
+const rate=n=>(REGEL.find(([m])=>m.test(String(n||'').toLowerCase()))||[])[1]||'';
+const ableiten=()=>{const g=E.geraet;return g&&g!==OHNE?(D.geraete.find(x=>x[0]===g)||[])[1]||rate(g)||g:D.solo[E.schlepper]||rate(E.schlepper)||'Nur Schlepper'};
+const nurStd=()=>/^(Fahren|Laden|Nur Schlepper|Sonstiges)$/.test($('arbeit').value.trim()||ableiten());
+const vorschlag=()=>{$('arbeit').value=ableiten()};
+for(const w of['schlepper','geraet'])$('w'+w).onclick=e=>{const t=e.target.closest('button');if(!t)return;E[w]=w==='geraet'&&E.geraet===t.dataset.w?null:t.dataset.w;if(w==='schlepper'&&(D.solo[E.schlepper]||rate(E.schlepper)))E.geraet=null;vorschlag();merke();maschinen()};
+$('weiter').onclick=()=>{if(!E.id&&!E.lauf){if(!$('anf').value)$('anf').value='';vorschlag()}geh(3)};
+
+/* Karte */
+const svg=$('svg'),X0=-142000,X1=83000,Y0=-98500,Y1=123500,SMIN=.03;let V=null;
+function sicht(){const r=svg.getBoundingClientRect();if(!r.width||!r.height)return;const min=SMIN;
+ if(!V){const g=JSON.parse(les('wa-sicht')||'null');const l=(!modus&&E.felder.length?E.felder.map(feld):von(wer())).filter(f=>f?.g.length),k=kiste(l.flatMap(f=>f.g)),s=l.length?Math.max(.12,Math.min(1.2,Math.min(r.width/(k[2]-k[0]+160),r.height/(k[3]-k[1]+160)))):g?.[2]||.3,cx=l.length?(k[0]+k[2])/2:g?.[0]??760,cy=l.length?(k[1]+k[3])/2:g?.[1]??480;V={s,x:cx-r.width/2/s,y:cy-r.height/2/s}}
+ V.s=Math.max(min,V.s);V.x=Math.max(X0,Math.min(X1-r.width/V.s,V.x));V.y=Math.max(Y0,Math.min(Y1-r.height/V.s,V.y));
+ svg.setAttribute('viewBox',`${V.x} ${V.y} ${r.width/V.s} ${r.height/V.s}`);
+ $('ort').setAttribute('r',9/V.s);nachladen(r);
+ for(const c of $('griffe').children)c.setAttribute('r',(c.dataset.g!=null?15:10)/V.s);for(const i of['t1','t2']){$(i).style.fontSize=16/V.s+'px';$(i).style.strokeWidth=3/V.s+'px'}
+ for(const t of $('welt').querySelectorAll('text')){const f=F[+t.dataset.i];t.style.fontSize=14/V.s+'px';t.style.strokeWidth=3/V.s+'px';t.style.display=!modus&&E.felder.includes(f.id)||D.felder[f.id]?.kunde===wer()&&f.id!==bearb?.id&&Math.sqrt(f.ha*8100)*V.s>50?'':'none'}}
+function zoom(k,px,py){const r=svg.getBoundingClientRect();px??=r.width/2;py??=r.height/2;const s=Math.min(6,V.s*k),x=V.x+px/V.s,y=V.y+py/V.s,min=SMIN;V.s=Math.max(min,s);V.x=x-px/V.s;V.y=y-py/V.s;sicht()}
+function karte(){const pas=new Set(passend().map(f=>f.id));
+ $('karte').hidden=!!D.ohneKarte;$('welt').innerHTML=F.map((f,i)=>!f.g.length?'':`<path tabindex="0" role="button" aria-pressed="${modus?D.felder[f.id]?.kunde===zk:E.felder.includes(f.id)}" data-i="${i}" aria-label="${esc(f.k)}, ${z(f.ha)} ha" class="${!modus&&E.felder.includes(f.id)||bearb?.ids?.includes(f.id)?'an':D.felder[f.id]?.kunde===wer()?'mein':pas.has(f.id)?'passt':''}" fill-rule="evenodd" data-id="${f.id}" d="${pfad(f.g)}"/>`).join('')+F.map((f,i)=>!f.g.length||!(D.felder[f.id]?.kunde===wer()||E.felder.includes(f.id))?'':`<text data-i="${i}" x="${f.cx}" y="${f.cy}">${esc(name(f)||z(f.ha)+' ha')}</text>`).join('');sicht();feldwahl();plan()}
+/* Luftbild in Kacheln und Flächen vom Land NRW, je nach Ausschnitt */
+const KACH=new Map(),ZELLE=2000,ZELLEN=new Map();let ladeUhr,wfsAus=0;
+function nachladen(r){const k=Math.max(0,Math.ceil(Math.log2(400/V.s/64))),T=64*2**k,soll=new Set();for(let i=Math.floor(V.x/T);i*T<V.x+r.width/V.s;i++)for(let j=Math.floor(V.y/T);j*T<V.y+r.height/V.s;j++)soll.add(k+'_'+i+'_'+j);
+ clearTimeout(ladeUhr);ladeUhr=setTimeout(()=>{if(!V)return;setz('wa-sicht',JSON.stringify([V.x+r.width/2/V.s,V.y+r.height/2/V.s,V.s]));
+  for(const n of soll){if(KACH.has(n))continue;const[a,i,j]=n.split('_').map(Number),t=64*2**a,m=document.createElementNS('http://www.w3.org/2000/svg','image');for(const[p,w]of Object.entries({x:i*t,y:j*t,width:t*1.002,height:t*1.002,preserveAspectRatio:'none',href:`https://www.wms.nrw.de/geobasis/wms_nw_dop?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=nw_dop_rgb&STYLES=&CRS=EPSG:4326&BBOX=${[zuLat((j+1)*t),zuLon(i*t),zuLat(j*t),zuLon((i+1)*t)].map(x=>x.toFixed(6)).join(',')}&WIDTH=512&HEIGHT=512&FORMAT=image/jpeg`}))m.setAttribute(p,w);
+   m.dataset.k=a;m.addEventListener('load',()=>m.dataset.da=1);m.addEventListener('error',()=>{m.remove();KACH.delete(n)});$('bild').append(m);KACH.set(n,m)}
+  setTimeout(()=>{if(!V)return;for(const[n,m]of KACH)if(!soll.has(n)&&KACH.size>60||(!soll.has(n)&&+m.dataset.k!==k&&[...soll].every(x=>KACH.get(x)?.dataset.da))){m.remove();KACH.delete(n)}},1500);
+  if(V.s>=.16)for(let i=Math.floor(V.x/ZELLE);i*ZELLE<V.x+r.width/V.s;i++)for(let j=Math.floor(V.y/ZELLE);j*ZELLE<V.y+r.height/V.s;j++)zelle(i,j);stand()},300)}
+function utm(lon,lat){const a=6378137,f=1/298.257222101,e=f*(2-f),q=e/(1-e),p=lat*Math.PI/180,l=(lon-9)*Math.PI/180,S=Math.sin(p),C=Math.cos(p),N=a/Math.sqrt(1-e*S*S),T=(S/C)**2,c=q*C*C,A=C*l,M=a*((1-e/4-3*e*e/64-5*e**3/256)*p-(3*e/8+3*e*e/32+45*e**3/1024)*Math.sin(2*p)+(15*e*e/256+45*e**3/1024)*Math.sin(4*p)-35*e**3/3072*Math.sin(6*p));
+ return[5e5+.9996*N*(A+(1-T+c)*A**3/6+(5-18*T+T*T+72*c-58*q)*A**5/120),.9996*(M+N*S/C*(A*A/2+(5-T+9*c+4*c*c)*A**4/24+(61-58*T+T*T+600*c-330*q)*A**6/720))]}
+async function zelle(i,j){const n=i+'_'+j;if(ZELLEN.has(n)||Date.now()<wfsAus)return;ZELLEN.set(n,'laedt');stand();const e=[[i,j],[i+1,j],[i,j+1],[i+1,j+1]].map(([a,b])=>utm(zuLon(a*ZELLE),zuLat(b*ZELLE))),x=e.map(p=>p[0]),y=e.map(p=>p[1]),box=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)].map(Math.round);
+ try{let g;try{const ab=new AbortController(),t=setTimeout(()=>ab.abort(),15000);try{const r=await fetch(`https://www.wfs.nrw.de/umwelt/lwk_eufoerderung?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=umwelt_lwk_eufoerderung:Beantragte_und_als_foerderfaehig_festgestellte_Teilschlaege_in_NRW&COUNT=1000&OUTPUTFORMAT=GEOJSON&BBOX=${box.join(',')},urn:ogc:def:crs:EPSG::25832`,{signal:ab.signal});if(!r.ok)throw 0;g=await r.json()}finally{clearTimeout(t)}}
+   catch(x){if(!SK)throw x;const a=await ruf({aktion:'flaechen',schluessel:SK,bbox:box},45000);if(!a.ok)throw a;g=a.geo}
+  for(const f of li(g.features)){const p=f.properties||{},c=f.geometry?.type==='Polygon'?[f.geometry.coordinates]:f.geometry?.type==='MultiPolygon'?f.geometry.coordinates:[],id='n'+tt(p.ID);if(!idok(id)||!c.length||LAND.has(id))continue;
+   const q=c.map(a=>a.map(b=>b.slice(0,-1).map(([u,v])=>[Math.round(zuX(u)*10)/10,Math.round(zuY(v)*10)/10])));const[cx,cy]=mitte(q);LAND.set(id,{id,k:tt(p.CODE_TXT),ha:Math.round((zz(p.AREA_HA)||0)*100)/100,j:zz(p.VALIDFROM),g:q,cx,cy})}
+  ZELLEN.set(n,'da')}catch(x){ZELLEN.delete(n);wfsAus=Date.now()+20000}
+ baue();if(!P.size&&!bearb?.p){if(modus?!$('bdetail').hidden:schritt===3)karte()}stand();if(modus&&bearb)bearbZeige()}
+$('hier').onclick=()=>{if(!navigator.geolocation)return melde('Dieses Gerät gibt keinen Standort her');melde('Sucht deinen Standort …');navigator.geolocation.getCurrentPosition(p=>hin(p.coords.longitude,p.coords.latitude,true),()=>melde('Standort nicht verfügbar. Bitte in den Handy-Einstellungen erlauben'),{enableHighAccuracy:true,timeout:15000,maximumAge:30000})};
+function hin(lon,lat,punkt){const x=zuX(lon),y=zuY(lat);if(x<X0||x>X1||y<Y0||y>Y1)return melde('Das liegt außerhalb von NRW, dort gibt es keine Flächendaten');$('meldung').hidden=true;const r=svg.getBoundingClientRect(),s=.4;V={s,x:x-r.width/2/s,y:y-r.height/2/s};if(punkt){$('ort').style.display='';$('ort').setAttribute('cx',x);$('ort').setAttribute('cy',y)}sicht()}
+$('ortform').onsubmit=async e=>{e.preventDefault();const q=$('ortsuche').value.trim();if(!q)return;$('ortsuche').blur();try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de&viewbox=5.8,52.6,9.5,50.3&bounded=1&q='+encodeURIComponent(q)),l=await r.json();if(!l.length)return melde('Ort in NRW nicht gefunden');hin(+l[0].lon,+l[0].lat);$('flaechen').scrollTop=$('fkarte').offsetTop-12}catch(x){melde('Die Ortssuche ist gerade nicht erreichbar')}};
+const flaeche=()=>Math.round(E.felder.reduce((s,i)=>s+(feld(i)?.ha||0),0)*100)/100;
+function feldwahl(){if(modus)return;const l=von(E.kunde).concat(E.felder.map(feld).filter(f=>f&&!F.includes(f)));$('feldbox').hidden=!l.length;$('feldtext').textContent='Schläge von '+E.kunde;
+ $('feldwahl').innerHTML=l.map(f=>`<button data-id="${f.id}" aria-pressed="${E.felder.includes(f.id)}">${esc([name(f),z(f.ha)+' ha'].filter(Boolean).join(' · '))}</button>`).join('')}
+$('feldwahl').onclick=e=>{const t=e.target.closest('button');if(t){V=null;tippe(t.dataset.id)}};
+function stand(){const laed=[...ZELLEN.values()].includes('laedt');if(Date.now()<wfsAus&&!E.felder.length&&!D.ohneKarte)return $('stand').textContent='Flächendienst vom Land gerade nicht erreichbar';if(laed&&(modus||!E.felder.length))return $('stand').textContent='Lädt Flächen …';if(V&&V.s<.16&&(modus||!E.felder.length))return $('stand').textContent='Näher heranzoomen für die Schläge';if(modus){const l=von(zk);return $('stand').textContent=l.length?`${zahl(l.length)}: ${z(summe(l))} ha`:'Schläge antippen'}const n=E.felder.length;$('stand').textContent=n?`${n===1?'1 Schlag':n+' Schläge'}: ${z(flaeche())} ha`:'Auf den Schlag tippen'}
+function tippe(id){if(bearb)return bearbTipp(id);if(modus)return ordne(id);const g=D.felder[id]?.kunde;if(g&&g!==E.kunde&&!E.felder.includes(id))melde(`Dieser Schlag gehört zu ${g}`);
+ E.felder=E.felder.includes(id)?E.felder.filter(x=>x!==id):E.felder.concat(id);$('ha').value=E.felder.length?z(flaeche()):'';merke();stand();karte()}
+function ordne(id){const vor=JSON.stringify(D),alt=D.felder[id];if(alt?.kunde===zk){delete D.felder[id];if(!feld(id).g.length)D.weg.push(id);else if(/^n/.test(id)&&!D.jobs.some(j=>j.felder.includes(id))&&!D.eigene.some(x=>x.aus?.includes(id)))D.eigene=D.eigene.filter(x=>x.id!==id);melde('Zuordnung entfernt',vor)}else{behalte(id);D.felder[id]={kunde:zk,name:alt?.name||''};if(alt)melde(`Jetzt bei ${zk}, vorher ${alt.kunde}`,vor)}sichern();baue();flaechen()}
+/* Teilen und zusammenlegen */
+const PC=()=>window.polygonClipping;
+function halb(q){const n=q.length-1,ri=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l*4000,(b[1]-a[1])/l*4000]},A=ri(q[1],q[0]),B=ri(q[n-1],q[n]),g=ri(q[0],q[n]),a=[q[0][0]+A[0],q[0][1]+A[1]],b=[q[n][0]+B[0],q[n][1]+B[1]],w=[-g[1]*3,g[0]*3];return[[a,...q.slice(1,-1),b,[b[0]+w[0],b[1]+w[1]],[a[0]+w[0],a[1]+w[1]]]]}
+const MAX=8;$('griffe').innerHTML=Array.from({length:MAX-1},(_,i)=>`<circle class="griff klein" data-m="${i}"/>`).join('')+Array.from({length:MAX},(_,i)=>`<circle class="griff" data-g="${i}"/>`).join('');
+function teile(ohneFeld){const f=feld(bearb.id);bearb.g=[PC().intersection(f.g,[halb(bearb.p)]),PC().difference(f.g,[halb(bearb.p)])];const h=Math.round(f.ha*flA(bearb.g[0])/flA(f.g)*100)/100;bearb.ha=[h,Math.round((f.ha-h)*100)/100];
+ if(ohneFeld!==1)$('pha').value=z(bearb.ha[0]);if(ohneFeld!==2)$('pha2').value=z(bearb.ha[1]);$('pok').disabled=!(bearb.ha[0]>0&&bearb.ha[1]>0);$('pok').textContent=$('pok').disabled?'Linie über den Schlag ziehen':'Schlag teilen';plan()}
+function plan(){const an=!!(modus&&bearb?.p);$('plan').style.display=an?'':'none';if(!an)return;const q=bearb.p,setz=(c,p)=>{c.style.display=p?'':'none';if(p){c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1])}};
+ for(const c of $('griffe').children)setz(c,c.dataset.g!=null?q[+c.dataset.g]:q.length<MAX&&q[+c.dataset.m+1]?[0,1].map(k=>(q[+c.dataset.m][k]+q[+c.dataset.m+1][k])/2):null);
+ $('pl').setAttribute('points',q.map(p=>p.join(',')).join(' '));$('pgerade').hidden=q.length<3;
+ [0,1].forEach(i=>{$('p'+(i+1)).setAttribute('d',pfad(bearb.g[i]));const t=$('t'+(i+1));if(bearb.g[i].length){const[x,y]=mitte(bearb.g[i]);t.setAttribute('x',x);t.setAttribute('y',y);t.textContent=z(bearb.ha[i])+' ha'}else t.textContent=''})}
+function verknuepfe(id){const b=feld(id),e=D.eigene.find(x=>x.id===bearb.verk),g=D.felder[id]?.kunde;if(!b||!e)return;if(g&&g!==zk)return melde(`Dieser Schlag gehört schon zu ${g}`);const vor=JSON.stringify(D),n=name(e),ab=Math.abs(b.ha-e.ha)>.05*e.ha;e.g=b.g;e.k=b.k;D.weg.push(id);delete D.felder[id];sichern();baue();bearb=null;flaechen();melde(ab?`${n} liegt auf der Karte. Dort sind es ${z(b.ha)} ha, deine ${z(e.ha)} ha bleiben`:`${n} liegt jetzt auf der Karte`,vor)}
+function bearbTipp(id){if(bearb.verk)return verknuepfe(id);if(D.felder[id]?.kunde!==zk)return melde(`Dieser Schlag gehört nicht zu ${zk}`);
+ if(bearb.ids)bearb.ids=bearb.ids.includes(id)?bearb.ids.filter(x=>x!==id):bearb.ids.concat(id);else if(bearb.id!==id)linie(id);bearbZeige();karte()}
+function linie(id){const f=feld(id),q=f.g.map(p=>p[0]).sort((a,b)=>Math.abs(ringA(b))-Math.abs(ringA(a)))[0];let e=[1,0],m=0;q.forEach((p,i)=>{const n=q[(i+1)%q.length],l=Math.hypot(n[0]-p[0],n[1]-p[1]);if(l>m){m=l;e=[(n[0]-p[0])/l,(n[1]-p[1])/l]}});
+ const w=v=>{const t=q.map(p=>p[0]*v[0]+p[1]*v[1]);return Math.max(...t)-Math.min(...t)};let d=[-e[1],e[0]];if(w(d)>w(e))d=e;const h=w(d)/2+12,c=[f.cx,f.cy];
+ bearb.id=id;bearb.p=[[c[0]-d[0]*h,c[1]-d[1]*h],[c[0]+d[0]*h,c[1]+d[1]*h]];$('pk1').value=$('pk2').value=f.k;teile();
+ V.s=Math.min(4,Math.min(svg.clientWidth,svg.clientHeight)/(Math.max(w([1,0]),w([0,1]))+70));V.x=c[0]-svg.clientWidth/2/V.s;V.y=c[1]-svg.clientHeight/2/V.s}
+function schiebe(ziel,feldNr){const f=feld(bearb.id);if(!(ziel>0&&ziel<f.ha))return;const o=bearb.p.map(p=>p.slice()),dx=o.at(-1)[0]-o[0][0],dy=o.at(-1)[1]-o[0][1],l=Math.hypot(dx,dy)||1,n=[-dy/l,dx/l],soll=ziel/f.ha*flA(f.g);let a=-2000,b=2000;
+ for(let i=0;i<32;i++){const m=(a+b)/2;if(flA(PC().intersection(f.g,[halb(o.map(p=>[p[0]+n[0]*m,p[1]+n[1]*m]))]))>soll)a=m;else b=m}
+ bearb.p=o.map(p=>[p[0]+n[0]*a,p[1]+n[1]*a]);teile(feldNr)}
+$('pha').oninput=()=>{const w=lies($('pha').value);if(w)schiebe(w,1)};$('pha2').oninput=()=>{const w=lies($('pha2').value);if(w)schiebe(feld(bearb.id).ha-w,2)};
+$('pha').onchange=$('pha2').onchange=()=>{if(bearb?.p)teile()};
+const passend=()=>{const v=bearb?.verk&&feld(bearb.verk);return v?F.filter(f=>f.g.length&&!D.felder[f.id]&&Math.abs(f.ha-v.ha)<=.05*v.ha):[]};
+function bearbZeige(){const l=von(zk),n=bearb?.ids?.length;const mk=l.filter(f=>f.g.length);$('mneu').hidden=!!bearb;$('bwerk').hidden=!!bearb||!mk.length||!!D.ohneKarte;$('bzusammen').disabled=mk.length<2;$('bplan').hidden=!bearb;$('zliste').hidden=$('ztext').hidden=!!bearb;if(!bearb)return;
+ const f=bearb.id&&feld(bearb.id);$('pteile').hidden=!f;$('pok').hidden=!bearb.ids&&!f;$('palt').hidden=!f?.aus||f.aus.length<2;
+ if(bearb.ids){const g=n>1&&PC().union(...bearb.ids.map(i=>feld(i).g));$('ptext').textContent=n>1?(g.length>1?'Diese Schläge berühren sich nicht. Sie zählen danach trotzdem als einer.':'So werden sie zu einem Schlag.'):'Tippe auf der Karte die Schläge an, die zusammengehören.';$('pok').disabled=!(n>1);$('pok').textContent=n>1?`${n} Schläge zusammenlegen: ${z(summe(bearb.ids.map(feld)))} ha`:'Mindestens 2 Schläge antippen'}
+ else if(bearb.verk){const v=feld(bearb.verk),n=passend().length;$('ptext').textContent=`Wo liegt ${name(v)} (${z(v.ha)} ha)? Tippe den Schlag auf der Karte an.${n?` Gelb gestrichelt: ${zahl(n)} mit passender Größe.`:''}`}
+ else $('ptext').textContent=f?'Punkte ziehen oder ha eintippen. Für einen Knick am kleinen Punkt ziehen.':'Tippe auf der Karte den Schlag an, den du teilen willst.'}
+$('bteilen').onclick=()=>{bearb={id:null};const l=von(zk).filter(f=>f.g.length);if(l.length===1)linie(l[0].id);bearbZeige();karte();stand()};
+$('bzusammen').onclick=()=>{bearb={ids:[]};bearbZeige();karte()};
+$('pab').onclick=()=>{bearb=null;V=null;flaechen()};
+function tausche(alt,neu,text){const vor=JSON.stringify(D);alt.forEach(behalte);D.weg.push(...alt);for(const n of neu){if(!ALLE.has(n.id))D.eigene.push({id:n.id,k:n.k,ha:n.ha,g:n.g,aus:alt});D.weg=D.weg.filter(x=>x!==n.id);D.felder[n.id]={kunde:zk,name:n.name}}sichern();baue();bearb=null;V=null;flaechen();melde(text,vor)}
+$('pok').onclick=()=>{const t='s'+neuId();if(bearb.ids){const l=bearb.ids.map(feld),namen=l.map(name).filter(Boolean),kul=[...new Set(l.map(f=>f.k))];tausche(bearb.ids,[{id:t,k:kul.length===1?kul[0]:kul.join(' / '),ha:summe(l),g:PC().union(...l.map(f=>f.g)),name:namen.length===2&&namen.every((n,i,a)=>/ [12]$/.test(n)&&n.slice(0,-2)===a[0].slice(0,-2))?namen[0].slice(0,-2):namen[0]||''}],'Schläge zusammengelegt')}
+ else{const f=feld(bearb.id),n=name(f);tausche([f.id],[0,1].map(i=>({id:t+'-'+i,k:$('pk'+(i+1)).value.trim()||f.k,ha:bearb.ha[i],g:bearb.g[i],name:n?n+' '+(i+1):''})),'Schlag geteilt')}};
+$('pgerade').onclick=()=>{bearb.p=[bearb.p[0],bearb.p.at(-1)];teile()};
+$('palt').onclick=()=>{const f=feld(bearb.id);tausche([f.id],f.aus.map(i=>({id:i,name:D.felder[i]?.name||''})),'Wieder getrennt')};
+function flaechen(){if(!D.kunden.includes(zk))zk=null;$('blist').hidden=!!zk;$('bdetail').hidden=!zk;
+ if(!zk){$('zwahl').innerHTML=D.kunden.map(k=>{const l=von(k);return`<button data-k="${esc(k)}">${esc(k)}<span>${l.length?zahl(l.length)+'<br>'+z(summe(l))+' ha':'noch keine<br>Schläge'}</span></button>`}).join('');return}
+ const l=von(zk);$('bname').value=zk;
+ $('ztext').textContent=l.length?`${zk}: ${zahl(l.length)}, ${z(summe(l))} ha`:`${zk} hat noch keine Schläge. ${D.ohneKarte?'Leg sie unten an.':'Tippe sie auf der Karte an oder leg sie unten an.'}`;
+ $('zliste').innerHTML=l.map(f=>`<div class="feld"><div><input data-id="${f.id}" maxlength="60" value="${esc(name(f))}" placeholder="Schlagname" aria-label="Name für ${z(f.ha)} ha ${esc(f.k)}">${f.g.length||D.ohneKarte?`<small>${esc(f.k)}</small>`:`<button class="legen" data-karte="${f.id}">Auf die Karte legen</button>`}</div><span>${z(f.ha)} ha</span><button data-id="${f.id}">Entfernen</button></div>`).join('');bearbZeige();karte();stand()}
+const waehle=k=>{zk=k;bearb=null;V=null;$('meldung').hidden=true;flaechen();$('flaechen').scrollTop=0};
+$('zwahl').onclick=e=>{const t=e.target.closest('button');if(t)waehle(t.dataset.k)};$('bzurueck').onclick=()=>waehle(null);
+$('zneuok').onclick=()=>{const n=$('zneu').value.trim();if(!n)return $('zneu').focus();const da=finde(D.kunden,n);if(!da)D.kunden.push(n);sichern();$('zneu').value='';waehle(da||n)};
+$('bname').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('bname').onchange=()=>{const a=zk,n=$('bname').value.trim();if(!n||n===a){$('bname').value=a;return}const da=finde(D.kunden,n);if(da&&da!==a){$('bname').value=a;return melde('Diesen Betrieb gibt es schon')}
+ const vor=JSON.stringify(D);D.kunden=D.kunden.map(k=>k===a?n:k);for(const x of D.jobs.concat(Object.values(D.felder),D.lauf?[D.lauf.E]:[],E))if(x.kunde===a)x.kunde=n;zk=n;sichern();flaechen();kopf();liste();melde(`Heißt jetzt ${n}`,vor)};
+$('zneu').onkeydown=e=>{if(e.key==='Enter')$('zneuok').click()};
+$('mok').onclick=()=>{const n=$('mname').value.trim(),h=lies($('mha').value);if(!n)return $('mname').focus();if(!(h>0))return melde('Bitte die ha als Zahl eintragen, z. B. 4,5');const vor=JSON.stringify(D),id='m'+neuId();D.eigene.push({id,k:'',ha:h,g:[]});D.felder[id]={kunde:zk,name:n};sichern();baue();$('mname').value=$('mha').value='';flaechen();melde(`${n} angelegt`,vor)};
+const zeileLesen=t=>{t=t.replace(/\u00a0/g,' ').trim();const m=/^(.*?)[\s;:|,\-–]*?(\d{1,4}(?:[.,]\d{1,4})?)\s*(?:ha|hektar)?[\s;|]*$/i.exec(t);if(!m)return null;const n=m[1].replace(/[\s;:|,–-]+$/,'').trim(),h=lies(m[2]);return n&&h>0?[n,Math.round(h*100)/100]:null};
+$('mlok').onclick=()=>{const rest=[],vor=JSON.stringify(D);let neu=0,gleich=0;for(const t of $('mliste').value.split(/\r?\n/)){if(!t.trim())continue;const x=zeileLesen(t);if(!x){rest.push(t);continue}if(von(zk).concat(D.eigene.filter(f=>D.felder[f.id]?.kunde===zk)).some(f=>name(f).toLowerCase()===x[0].toLowerCase()&&f.ha===x[1])){gleich++;continue}const id='m'+neuId();D.eigene.push({id,k:'',ha:x[1],g:[]});D.felder[id]={kunde:zk,name:x[0]};neu++}
+ $('mliste').value=rest.join('\n');sichern();baue();flaechen();const w=n=>n===1?'1 Zeile':n+' Zeilen';melde(neu||gleich||rest.length?[neu?zahl(neu)+' angelegt':'',gleich?`${gleich} schon vorhanden`:'',rest.length?w(rest.length)+' nicht erkannt, steht noch im Feld':''].filter(Boolean).join(', '):'Bitte erst eine Liste einfügen',neu?vor:null)};
+$('mha').onkeydown=e=>{if(e.key==='Enter')$('mok').click()};
+$('zliste').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.karte){bearb={verk:t.dataset.karte};flaechen();$('flaechen').scrollTop=$('fkarte').offsetTop-12}else ordne(t.dataset.id)};
+$('zliste').oninput=e=>{const f=D.felder[e.target.dataset.id];if(f){$('meldung').hidden=true;f.name=e.target.value.trim();sichern();karte()}};
+const P=new Map();let weg=0,ziel=null,einzeln=true,griff=null;
+svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);griff=null;if(P.size===1&&e.target.dataset.g!=null)griff=+e.target.dataset.g;else if(P.size===1&&e.target.dataset.m!=null){const m=+e.target.dataset.m,q=bearb.p;q.splice(m+1,0,[(q[m][0]+q[m+1][0])/2,(q[m][1]+q[m+1][1])/2]);griff=m+1;plan()}if(P.size===1){weg=0;einzeln=true;ziel=e.target.closest('path')}else{ziel=null;einzeln=false}});
+addEventListener('pointermove',e=>{const a=P.get(e.pointerId);if(!a||!V)return;const n=[e.clientX,e.clientY];
+ if(griff!==null&&P.size===1){const q=bearb.p[griff];q[0]+=(n[0]-a[0])/V.s;q[1]+=(n[1]-a[1])/V.s;weg=99;teile()}
+ else if(P.size===1){weg+=Math.hypot(n[0]-a[0],n[1]-a[1]);if(weg>8){V.x-=(n[0]-a[0])/V.s;V.y-=(n[1]-a[1])/V.s;sicht()}}
+ else if(P.size===2){const o=[...P].find(([i])=>i!==e.pointerId)[1],r=svg.getBoundingClientRect(),d0=Math.hypot(a[0]-o[0],a[1]-o[1]),d1=Math.hypot(n[0]-o[0],n[1]-o[1]);if(d0>0)zoom(d1/d0,(n[0]+o[0])/2-r.left,(n[1]+o[1])/2-r.top)}
+ P.set(e.pointerId,n)});
+addEventListener('pointerup',e=>{const da=P.delete(e.pointerId);if(da&&griff!==null){griff=null}else if(da&&weg<=8&&!P.size){if(ziel)tippe(ziel.dataset.id);else if(einzeln)melde(V.s<.16?'Bitte erst näher heranzoomen':'Hier ist keine Fläche hinterlegt')}if(!P.size)ziel=null});
+addEventListener('pointercancel',e=>{P.delete(e.pointerId);ziel=null});
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+svg.addEventListener('keydown',e=>{const p=e.target.closest('path');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=p.dataset.i;tippe(p.dataset.id);svg.querySelector(`path[data-i="${i}"]`).focus()}});
+$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4);
+function gross(a){$('karte').classList.toggle('voll',a);$('fertig').hidden=!a}
+$('voll').onclick=()=>gross(!$('karte').classList.contains('voll'));$('fertig').onclick=()=>gross(false);
+
+/* Speichern */
+$('datum').oninput=()=>datumFest=true;
+function frisch(){E=LEER();anfVon=null;$('abz').checked=false;V=null;datumFest=false;for(const i of['ha','std','anf','ende','notiz','rep'])$(i).value='';$('datum').value=tag();$('fehler').hidden=true;$('loeschen').hidden=true;$('speichern').textContent='Speichern';}
+$('form').onsubmit=e=>{e.preventDefault();if(E.lauf)rechne();if(!datumFest&&!E.id)$('datum').value=tag();
+ const ha=lies($('ha').value),std=lies($('std').value),anf=zaehler($('anf').value),ende=zaehler($('ende').value),m=Number.isNaN(anf)||Number.isNaN(ende)?'Betriebsstunden bitte als Zahl, z. B. 3124,5.':anf!==null&&ende!==null&&ende<anf?'Die Betriebsstunden am Ende sind kleiner als am Anfang.':E.lauf&&std===null?'Bitte die Stunden eintragen.':Number.isNaN(ha)||Number.isNaN(std)?'Fläche und Stunden bitte als Zahl, z. B. 2,5.':ha===null&&std===null?'Bitte Schläge antippen oder ha oder Stunden eintragen.':!$('datum').value?'Bitte ein Datum wählen.':'';
+ if(m){$('fehler').textContent=m;$('fehler').hidden=false;$('fehler').scrollIntoView({block:'center'});return}
+ const f1=nurStd()?'':ha===null?'ha':std===null?'Stunden':'';if(f1&&!ohne){ohne=true;$('fehler').textContent=`Bei ${$('arbeit').value.trim()||ableiten()} fehlen noch die ${f1}. Trotzdem speichern? Dann noch einmal antippen.`;$('fehler').hidden=false;$('fehler').scrollIntoView({block:'center'});return}
+ const vor=JSON.stringify(D),war=!!E.id,j={id:E.id||'j'+neuId(),wer:D.jobs.find(x=>x.id===E.id)?.wer||ich,kunde:E.kunde,schlepper:E.schlepper||'',geraet:E.geraet||'',arbeit:$('arbeit').value.trim()||ableiten(),felder:E.felder,ha,std,anf,ende,pause:Math.round(halte()[0]),reparatur:Math.round(halte()[1]),datum:$('datum').value,notiz:$('notiz').value.trim(),rep:$('rep').value.trim()};
+ if(E.lauf)D.lauf=null;
+ for(const f of j.felder){behalte(f);if(!D.felder[f])D.felder[f]={kunde:j.kunde,name:''}}
+ D.jobs=D.jobs.filter(x=>x.id!==j.id).concat(j);sichern();heim();liste();if(war)zeige('liste');melde(`Gespeichert: ${j.arbeit} für ${j.kunde}`,vor)};
+$('loeschen').onclick=()=>{const vor=JSON.stringify(D);if(E.lauf){D.lauf=null;sichern();heim();return melde('Auftrag verworfen',vor)}D.jobs=D.jobs.filter(x=>x.id!==E.id);sichern();heim();zeige('liste');melde('Eintrag gelöscht',vor)};
+let uhr,alt;
+function melde(t,vor){$('mtext').textContent=t;alt=vor;$('mknopf').hidden=!vor;$('meldung').hidden=false;clearTimeout(uhr);uhr=setTimeout(()=>$('meldung').hidden=true,6000)}
+$('mknopf').onclick=()=>{D=JSON.parse(alt);bearb=null;baue();sichern();$('meldung').hidden=true;heim();liste();if(modus)flaechen();if(!$('einstellungen').hidden)einst()};
+
+/* Liste */
+const isoTag=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function zeitraum(){const v=$('fzeit').value,h=new Date(),j=h.getFullYear(),m=h.getMonth(),w=m>=6?j:j-1,D2=(a,b,c)=>isoTag(new Date(a,b,c));if(v==='e')return;
+ const[a,b]={30:[tag(30),tag()],m0:[D2(j,m,1),D2(j,m+1,0)],m1:[D2(j,m-1,1),D2(j,m,0)],j0:[D2(j,0,1),D2(j,11,31)],j1:[D2(j-1,0,1),D2(j-1,11,31)],w0:[D2(w,6,1),D2(w+1,5,30)],w1:[D2(w-1,6,1),D2(w,5,30)],0:['','']}[v];$('fvon').value=a;$('fbis').value=b}
+const imZeitraum=d=>(!$('fvon').value||d>=$('fvon').value)&&(!$('fbis').value||d<=$('fbis').value);
+function treffer(){const k=$('fkunde').value,a=$('farbeit').value,m=$('fmaschine').value;return neueste(D.jobs.filter(j=>(!k||j.kunde===k)&&(!a||j.arbeit===a)&&(!m||j.schlepper===m||j.geraet===m)&&imZeitraum(j.datum)))}
+const menge=(ha,std)=>[ha!==null&&z(ha)+' ha',std!==null&&z(std)+' Std.'].filter(Boolean).join(' · ');
+function getankt(){const m=$('fmaschine').value;return $('fkunde').value||$('farbeit').value?[]:neueste(D.tank.filter(x=>(!m||x.schlepper===m)&&imZeitraum(x.datum)))}
+function liste(){zeitraum();const opt=(el,l)=>{const v=el.value;el.innerHTML='<option value="">Alle</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');el.value=l.includes(v)?v:''};
+ opt($('fkunde'),D.kunden);const AL=[...new Set(D.jobs.map(j=>j.arbeit))].sort((a,b)=>a.localeCompare(b,'de'));opt($('farbeit'),AL);opt($('fmaschine'),[...new Set(D.schlepper.concat(D.geraete.map(g=>g[0]),D.jobs.flatMap(j=>[j.schlepper,j.geraet])))].filter(g=>g&&g!==OHNE));
+ const J=treffer(),K=getankt(),su=(l,k)=>l.reduce((s,j)=>s+(j[k]||0),0),zeile=(n,l)=>`<li><span>${esc(n)}</span><span>${menge(su(l,'ha')||null,su(l,'std')||null)||l.length+'×'}</span></li>`,gr=(l,k)=>l.map(n=>[n,J.filter(j=>j[k]===n)]).filter(x=>x[1].length).map(x=>zeile(...x)).join('');
+ $('summe').innerHTML=J.length?`<b>${z(su(J,'ha'))} ha</b><b>${z(su(J,'std'))} Std.</b><ul>${AL.map(a=>[a,J.filter(j=>j.arbeit===a)]).filter(x=>x[1].length).map(([a,l])=>{const b=l.filter(j=>j.ha&&j.std),q=b.length?su(b,'ha')/su(b,'std'):0;return zeile(a,l).replace('</span></li>',(q?` · ${z(Math.round(q*10)/10)} ha/Std.`:'')+'</span></li>')}).join('')}</ul>${J.some(j=>j.schlepper)?`<ul>${gr([...new Set(D.schlepper.concat(J.map(j=>j.schlepper)))].filter(Boolean),'schlepper')}</ul>`:''}${['pause','reparatur'].some(k=>su(J,k))?`<ul>${['pause','reparatur'].filter(k=>su(J,k)).map(k=>`<li><span>${k==='pause'?'Pause':'Reparatur'}</span><span>${std(su(J,k))} Std.</span></li>`).join('')}</ul>`:''}`:K.length?'':'Dazu gibt es noch keinen Eintrag.';
+ if(K.length)$('summe').innerHTML+=`<ul>${[...new Set(K.map(t=>t.schlepper))].map(n=>{const v=verbrauch(n);return`<li><span>Diesel ${esc(n)}</span><span>${z(su(K.filter(t=>t.schlepper===n),'liter'))} l${v?`<br>ca. ${z(Math.round(v*10)/10)} l/Std.`:''}${(h=>h?` · ${z(Math.round(h*10)/10)} l/ha`:'')(haSchnitt(n))}</span></li>`}).join('')}</ul>`;
+ $('eintraege').innerHTML=neueste(J.concat(K)).map(j=>j.liter?`<button class="eintrag" data-tank="${esc(j.id)}"><strong>Getankt: ${z(j.liter)} l</strong><span>${dt(j.datum)}${j.stand!=null?' · Betriebsstd. '+z(j.stand):''}</span><span>${esc([j.schlepper,vtext(j),j.notiz,j.wer].filter(Boolean).join(' · '))}</span></button>`:`<button class="eintrag" data-id="${esc(j.id)}"><strong>${esc(j.arbeit)} für ${esc(j.kunde)}</strong><span>${dt(j.datum)} · ${menge(j.ha,j.std)}</span><span>${esc([maschine(j),j.felder.length?(j.felder.map(i=>D.felder[i]?.name).filter(Boolean).join(', ')||zahl(j.felder.length)):'',j.anf!=null&&j.ende!=null?`Betriebsstd. ${z(j.anf)} bis ${z(j.ende)}`:'',j.pause?'Pause '+std(j.pause):'',j.reparatur||j.rep?'Reparatur '+std(j.reparatur||0)+(j.rep?': '+j.rep:''):'',j.notiz,j.wer,j.bsp?'Beispiel':''].filter(Boolean).join(' · '))}</span></button>`).join('');}
+for(const i of['fkunde','farbeit','fmaschine','fzeit'])$(i).onchange=liste;
+$('fvon').onchange=$('fbis').onchange=()=>{$('fzeit').value='e';liste()};
+$('eintraege').onclick=e=>{const k=e.target.closest('.eintrag');if(k?.dataset.tank)return tankAuf(D.tank.find(t=>t.id===k.dataset.tank));const j=k&&D.jobs.find(x=>x.id===k.dataset.id);if(!j)return;frisch();E={id:j.id,kunde:j.kunde,schlepper:j.schlepper||null,geraet:j.geraet||null,felder:j.felder.slice(),pause:j.pause,reparatur:j.reparatur};for(const i of['anf','ende'])$(i).value=j[i]==null?'':String(j[i]).replace('.',',');
+ $('ha').value=j.ha===null?'':z(j.ha);$('std').value=j.std===null?'':z(j.std);$('arbeit').value=j.arbeit;$('datum').value=j.datum;$('notiz').value=j.notiz;$('rep').value=j.rep||'';zeige('eintragen');geh(3)};
+$('kopieren').onclick=async()=>{const t=neueste(treffer().concat(getankt())).map(j=>j.liter?[dt(j.datum),`Getankt ${z(j.liter)} l`,j.schlepper,j.notiz].filter(Boolean).join(' | '):[dt(j.datum),j.kunde,j.arbeit,menge(j.ha,j.std),maschine(j),j.pause?'Pause '+std(j.pause):'',j.reparatur||j.rep?'Reparatur '+std(j.reparatur||0)+(j.rep?': '+j.rep:''):'',j.notiz].filter(Boolean).join(' | ')).join('\n');try{await navigator.clipboard.writeText(t);melde('Liste kopiert')}catch(e){melde('Kopieren hat nicht geklappt')}};
+/* Tanken */
+let T=null;
+const verbrauch=n=>{const l=D.tank.filter(t=>t.schlepper===n&&t.stand!=null).sort((a,b)=>a.stand-b.stand);if(l.length<2)return 0;const h=l.at(-1).stand-l[0].stand;return h>0?l.slice(1).reduce((s,t)=>s+t.liter,0)/h:0};
+const seit=t=>{if(t.stand==null)return 0;const v=D.tank.filter(x=>x.schlepper===t.schlepper&&x.id!==t.id&&x.stand!=null&&x.stand<t.stand).sort((a,b)=>b.stand-a.stand)[0];return v?t.liter/(t.stand-v.stand):0};
+/* l/ha nur, wenn zwischen zwei Tankvorgängen alles aufgeschrieben ist und jeder Einsatz ha hat */
+const jeHa=t=>{if(t.stand==null)return 0;const v=D.tank.filter(x=>x.schlepper===t.schlepper&&x.id!==t.id&&x.stand!=null&&x.stand<t.stand).sort((a,b)=>b.stand-a.stand)[0];if(!v)return 0;const J=D.jobs.filter(j=>j.schlepper===t.schlepper&&(j.anf!=null&&j.ende!=null?j.anf>=v.stand-.5&&j.ende<=t.stand+.5:j.datum>=v.datum&&j.datum<=t.datum)),h=J.reduce((s,j)=>s+(j.std||0),0),ha=J.reduce((s,j)=>s+(j.ha||0),0);return ha>0&&J.every(j=>j.ha>0)&&h>=.8*(t.stand-v.stand)?t.liter/ha:0};
+const haSchnitt=n=>{const l=D.tank.filter(t=>t.schlepper===n&&jeHa(t));return l.length?l.reduce((s,t)=>s+t.liter,0)/l.reduce((s,t)=>s+t.liter/jeHa(t),0):0};
+const vtext=t=>{const a=seit(t),b=jeHa(t),f=n=>z(Math.round(n*10)/10);return a?`${f(a)} l/Std.${b?` und ${f(b)} l/ha`:''} seit dem letzten Tanken`:''};
+const ts=x=>x.datum+x.id.slice(1,9);
+function bestand(){const m=[...D.hof.filter(h=>h.art==='stand')].sort((a,b)=>ts(b).localeCompare(ts(a)))[0];if(!m)return null;const nach=l=>l.filter(x=>ts(x)>ts(m)).reduce((s,x)=>s+x.liter,0);return Math.round(m.liter+nach(D.hof.filter(h=>h.art==='lief'))-nach(D.tank))}
+const knapp=b=>b!==null&&D.hofmin&&b<D.hofmin;
+function tankAuf(t){const b=bestand();$('thof').textContent=b===null?'':`Im Hoftank: ca. ${z(b)} l${knapp(b)?', bitte nachbestellen':''}`;$('thof').className=knapp(b)?'knapp':'';zeige('eintragen');T={id:t?.id||null,schlepper:t?.schlepper||E.schlepper||null};$('tliter').value=t?z(t.liter).replace(/\./g,''):'';$('tstand').value=t?.stand!=null?String(t.stand).replace('.',','):'';$('tdatum').value=t?.datum||tag();$('tnotiz').value=t?.notiz||'';$('tweg').hidden=!t;tmasch();$('eintragen').hidden=true;$('tanken').hidden=false;$('tanken').scrollTop=0}
+function tmasch(){$('tmasch').innerHTML=[...new Set(D.schlepper.concat(T.schlepper||[]))].map(n=>`<button type="button" data-n="${esc(n)}" aria-pressed="${n===T.schlepper}">${esc(n)}</button>`).join('')}
+$('tmasch').onclick=e=>{const b=e.target.closest('button');if(b){T.schlepper=b.dataset.n;tmasch()}};
+$('tank1').onclick=$('tank2').onclick=()=>tankAuf();$('tzurueck').onclick=()=>zeige(T.id?'liste':'eintragen');
+$('tform').onsubmit=e=>{e.preventDefault();const l=zaehler($('tliter').value),st=zaehler($('tstand').value);if(!T.schlepper)return melde('Bitte die Maschine antippen');if(!(l>0))return melde('Bitte die Liter als Zahl eintragen');if(Number.isNaN(st))return melde('Betriebsstunden bitte als Zahl');if(!$('tdatum').value)return melde('Bitte ein Datum wählen');
+ const vor=JSON.stringify(D),t={id:T.id||'t'+neuId(),wer:D.tank.find(x=>x.id===T.id)?.wer||ich,schlepper:T.schlepper,liter:l,stand:st,datum:$('tdatum').value,notiz:$('tnotiz').value.trim()};D.tank=D.tank.filter(x=>x.id!==t.id).concat(t);sichern();liste();zeige(T.id?'liste':'eintragen');{const b=bestand();melde([`${z(l)} l getankt`,vtext(t),b!==null?`Hoftank ${knapp(b)?'nur noch':'noch'} ${z(b)} l`:''].filter(Boolean).join(', '),vor)}};
+$('tweg').onclick=()=>{const vor=JSON.stringify(D);D.tank=D.tank.filter(x=>x.id!==T.id);sichern();zeige('liste');melde('Eintrag gelöscht',vor)};
+
+/* Einstellungen */
+let km=false;
+const kachel=a=>{km=a;$('meldung').hidden=true;einst();$('einstellungen').scrollTop=0};
+function einst(){$('ekacheln').hidden=!!km;$('emasch').hidden=km!=='masch';$('ehof').hidden=km!=='hof';{const b=bestand();$('khtext').textContent=b===null?'Bestand noch eintragen':`ca. ${z(b)} l${knapp(b)?', wird knapp':''}`;$('khtext').className=knapp(b)?'knapp':''}if(km==='hof')return hof();const G=D.geraete.filter(g=>g[0]!==OHNE);$('kktext').textContent=D.ohneKarte?'Ausgeblendet, antippen zum Einblenden':'Eingeblendet, antippen zum Ausblenden';$('kntext').textContent=ich||'Name eintragen';$('kbtext').textContent=`${D.kunden.length} Betriebe, ${zahl(F.filter(f=>D.felder[f.id]).length)}`;$('kmtext').textContent=`${D.schlepper.length} Schlepper, ${G.length} Geräte`;if(!km)return;
+ const zeile=(n,art,info)=>`<div class="masch" data-art="${art}" data-n="${esc(n)}"><input maxlength="60" value="${esc(n)}" aria-label="Name"><button>Entfernen</button>${info?`<small>${info}</small>`:''}</div>`;
+ $('mschlepper').innerHTML=D.schlepper.map(n=>{const l=neueste(D.jobs.filter(j=>j.schlepper===n&&j.ende!=null))[0];return zeile(n,'schlepper',l?`Zuletzt ${z(l.ende)} Betriebsstunden`:'')}).join('');
+ $('mgeraet').innerHTML=G.map(g=>zeile(g[0],'geraet','')).join('')}
+function hof(){const b=bestand();$('hstand').innerHTML=b===null?'<span>Trag einmal ein, wie viel im Tank ist. Danach rechnet die App selbst mit.</span>':`${z(b)} l<span class="${knapp(b)?'knapp':''}">${knapp(b)?'Wird knapp, bitte nachbestellen':'gerechnet aus Lieferungen und Tanken'}</span>`;$('hmin').value=D.hofmin||'';if(!$('hdatum').value)$('hdatum').value=tag();$('hverl').hidden=!D.hof.length;
+ $('hliste').innerHTML=neueste(D.hof).map(h=>`<div class="masch" data-id="${esc(h.id)}"><span><b>${h.art==='lief'?'Lieferung':'Gemessen'}: ${z(h.liter)} l</b><br><small>${dt(h.datum)}</small></span><button>Entfernen</button></div>`).join('')}
+function hofNeu(art,feld,datum){const l=zaehler($(feld).value);if(l===null||Number.isNaN(l)||art==='lief'&&!l)return melde('Bitte die Liter als Zahl eintragen');if(!datum)return melde('Bitte ein Datum wählen');const vor=JSON.stringify(D);D.hof.push({id:'h'+neuId(),art,liter:l,datum});sichern();$(feld).value='';if(art==='lief')$('hdatum').value=tag();einst();melde(art==='lief'?`Lieferung ${z(l)} l eingetragen`:`Bestand auf ${z(l)} l gesetzt`,vor)}
+$('hlief').onclick=()=>hofNeu('lief','hliter',$('hdatum').value);$('hmessok').onclick=()=>hofNeu('stand','hmess',tag());$('hmess').onkeydown=e=>{if(e.key==='Enter')$('hmessok').click()};
+$('hmin').onchange=()=>{const w=zaehler($('hmin').value);if(Number.isNaN(w)){$('hmin').value=D.hofmin||'';return melde('Bitte die Liter als Zahl eintragen')}D.hofmin=w||null;sichern();einst()};
+$('hliste').onclick=e=>{if(!e.target.closest('button'))return;const vor=JSON.stringify(D),id=e.target.closest('.masch').dataset.id;D.hof=D.hof.filter(h=>h.id!==id);sichern();einst();melde('Eintrag entfernt',vor)};
+$('kkarte').onclick=()=>{D.ohneKarte=!D.ohneKarte;V=null;sichern();einst()};
+$('kname').onclick=()=>frage();
+$('khof').onclick=()=>kachel('hof');$('hzurueck').onclick=()=>kachel(false);$('kmasch').onclick=()=>kachel('masch');$('ezurueck').onclick=()=>kachel(false);
+const alleM=()=>D.schlepper.concat(D.geraete.map(g=>g[0]));
+for(const art of['schlepper','geraet']){$('n'+art+'ok').onclick=()=>{const i=$('n'+art),n=i.value.trim();if(!n)return i.focus();if(finde(alleM(),n))return melde('Diese Maschine gibt es schon');if(art==='schlepper')D.schlepper.push(n);else D.geraete.splice(D.geraete.findIndex(g=>g[0]===OHNE),0,[n,'']);sichern();i.value='';einst()};
+ $('n'+art).onkeydown=e=>{if(e.key==='Enter')$('n'+art+'ok').click()};
+ $('m'+art).onclick=e=>{if(!e.target.closest('button'))return;const n=e.target.closest('.masch').dataset.n;if(D.lauf&&D.lauf.E[art]===n)return melde('Mit dieser Maschine läuft gerade ein Auftrag');const vor=JSON.stringify(D);if(art==='schlepper')D.schlepper=D.schlepper.filter(x=>x!==n);else D.geraete=D.geraete.filter(g=>g[0]!==n);if(E[art]===n)E[art]=null;sichern();einst();melde(`${n} entfernt, alte Einträge bleiben`,vor)};
+ $('m'+art).onchange=e=>{const a=e.target.closest('.masch').dataset.n,w=e.target.value.trim();if(!w||w===a){e.target.value=a;return}const da=finde(alleM(),w);if(da&&da!==a){e.target.value=a;return melde('Diese Maschine gibt es schon')}
+  const vor=JSON.stringify(D);if(art==='schlepper'){D.schlepper=D.schlepper.map(x=>x===a?w:x);if(D.solo[a]){D.solo[w]=rate(w)||D.solo[a];delete D.solo[a]}}else{const g=D.geraete.find(g=>g[0]===a);if(rate(w))g[1]=rate(w);else if(!g[1])g[1]=rate(a);g[0]=w}for(const x of D.jobs.concat(D.tank,D.lauf?[D.lauf.E]:[],E))if(x[art]===a)x[art]=w;sichern();einst();kopf();melde(`Heißt jetzt ${w}`,vor)}}
+function zeige(v){gross(false);$('tanken').hidden=true;$('meldung').hidden=true;for(const i of['eintragen','flaechen','liste','einstellungen']){$(i).hidden=i!==v;$('n'+i)?.removeAttribute('aria-current')}$('n'+(v==='flaechen'?'einstellungen':v)).setAttribute('aria-current','page');
+ const m=v==='flaechen';bearb=null;if(m)zk=null;if(m!==modus){modus=m;V=null;if(m)$('fkarte').append($('karte'));else $('schritt3').insertBefore($('karte'),$('feldbox'))}
+ if(m)flaechen();else if(v==='liste')liste();else if(v==='einstellungen')kachel(false);else if(schritt===2)maschinen();else if(schritt===3){karte();stand()}else if(schritt===1)kunden()}
+$('neintragen').onclick=()=>{if(E.id)heim();zeige('eintragen')};$('nliste').onclick=()=>zeige('liste');$('kbetr').onclick=()=>zeige('flaechen');$('bez').onclick=()=>zeige('einstellungen');$('neinstellungen').onclick=()=>zeige('einstellungen');
+
+const ro=new ResizeObserver(()=>{if(schritt===3)sicht()});ro.observe(svg);
+frisch();liste();heim();verbinde();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
