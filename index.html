@@ -32,6 +32,7 @@ label{display:block;font-weight:600}label span{font-weight:400;color:var(--dim)}
 <body>
 <style>
 .app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.gezeigt{background:var(--btn);box-shadow:-10px 0 var(--btn),10px 0 var(--btn)}
 .kopf{background:var(--raps);color:var(--rapsink);padding:8px 16px 7px;text-align:center}
 .kopf p{font-size:14px;line-height:1.3;margin-top:2px;opacity:.85}.kopf h1{display:flex;align-items:center;justify-content:center;gap:10px}.kopf h1 svg{width:34px;height:34px;border-radius:8px;flex:none}
 main{position:relative;overflow:hidden}
@@ -249,7 +250,7 @@ button.fertig{width:auto;position:absolute;left:10px;right:10px;bottom:34px}
 /* ▼▼▼ Hier steht die Web-App-Adresse aus Apps Script (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbzL7-E2xqgRHx-xiz__pPVnFh7b7D0X-weDL5uBDDIQjdKZwCkD6Dv9_01GyPEJNME/exec";
 /* ▲▲▲ */
-const APPV="1.5";
+const APPV="1.7";
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -322,7 +323,7 @@ const URL_=API_URL.trim();let fehlt=0,EV=[];
 const les=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},setz=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 SK=les('wa-schluessel');
 try{SY=JSON.parse(localStorage.getItem('wa-stand'))}catch(e){}
-const status=t=>$('status').textContent=t;
+const status=t=>$('status').textContent=t+' · v'+APPV;
 function flach(){const o={},n=(p,v)=>o[p]=fest(v);n('stamm/betriebe',{l:D.kunden});n('stamm/maschinen',{s:D.schlepper,g:D.geraete.map(([a,b])=>({n:a,a:b})),solo:D.solo});n('stamm/sonst',{weg:D.weg,hofmin:D.hofmin||null,ohneKarte:!!D.ohneKarte});
  for(const j of D.jobs)if(!j.bsp)n('eintraege/'+j.id,j);for(const t of D.tank)n('tanken/'+t.id,t);for(const h of D.hof)n('hof/'+h.id,h);for(const f of D.eigene)n('eigene/'+f.id,f);for(const k in D.felder)n('felder/'+k,D.felder[k]);return o}
 const zz=v=>{v=v==null||v===''?null:Number(v);return Number.isFinite(v)?v:null},tt=v=>String(v??''),dd=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'2000-01-01',li=v=>Array.isArray(v)?v:[],idok=i=>/^[\w-]{1,60}$/.test(i);
@@ -434,7 +435,7 @@ function sicht(){const r=svg.getBoundingClientRect();if(!r.width||!r.height)retu
  for(const t of $('welt').querySelectorAll('text')){const f=F[+t.dataset.i];t.style.fontSize=14/V.s+'px';t.style.strokeWidth=3/V.s+'px';t.style.display=!modus&&E.felder.includes(f.id)||D.felder[f.id]?.kunde===wer()&&f.id!==bearb?.id&&Math.sqrt(f.ha*8100)*V.s>50?'':'none'}}
 function zoom(k,px,py){const r=svg.getBoundingClientRect();px??=r.width/2;py??=r.height/2;const s=Math.min(6,V.s*k),x=V.x+px/V.s,y=V.y+py/V.s,min=SMIN;V.s=Math.max(min,s);V.x=x-px/V.s;V.y=y-py/V.s;sicht()}
 function karte(){const pas=new Set(passend().map(f=>f.id));
- $('karte').hidden=!!D.ohneKarte;$('welt').innerHTML=F.map((f,i)=>!f.g.length?'':`<path tabindex="0" role="button" aria-pressed="${modus?D.felder[f.id]?.kunde===zk:E.felder.includes(f.id)}" data-i="${i}" aria-label="${esc(f.k)}, ${z(f.ha)} ha" class="${!modus&&E.felder.includes(f.id)||bearb?.ids?.includes(f.id)?'an':D.felder[f.id]?.kunde===wer()?'mein':pas.has(f.id)?'passt':''}" fill-rule="evenodd" data-id="${f.id}" d="${pfad(f.g)}"/>`).join('')+F.map((f,i)=>!f.g.length||!(D.felder[f.id]?.kunde===wer()||E.felder.includes(f.id))?'':`<text data-i="${i}" x="${f.cx}" y="${f.cy}">${esc(name(f)||z(f.ha)+' ha')}</text>`).join('');sicht();feldwahl();plan()}
+ $('karte').hidden=!!D.ohneKarte;$('welt').innerHTML=F.map((f,i)=>!f.g.length?'':`<path tabindex="0" role="button" aria-pressed="${modus?D.felder[f.id]?.kunde===zk:E.felder.includes(f.id)}" data-i="${i}" aria-label="${esc(f.k)}, ${z(f.ha)} ha" class="${!modus&&E.felder.includes(f.id)||bearb?.ids?.includes(f.id)||modus&&!bearb&&f.id===gezeigt?'an':D.felder[f.id]?.kunde===wer()?'mein':pas.has(f.id)?'passt':''}" fill-rule="evenodd" data-id="${f.id}" d="${pfad(f.g)}"/>`).join('')+F.map((f,i)=>!f.g.length||!(D.felder[f.id]?.kunde===wer()||E.felder.includes(f.id))?'':`<text data-i="${i}" x="${f.cx}" y="${f.cy}">${esc(name(f)||z(f.ha)+' ha')}</text>`).join('');sicht();feldwahl();plan()}
 /* Luftbild in Kacheln und Flächen vom Land NRW, je nach Ausschnitt */
 const KACH=new Map(),ZELLE=2000,ZELLEN=new Map();let ladeUhr,wfsAus=0;
 function nachladen(r){const k=Math.max(0,Math.ceil(Math.log2(400/V.s/64))),T=64*2**k,soll=new Set();for(let i=Math.floor(V.x/T);i*T<V.x+r.width/V.s;i++)for(let j=Math.floor(V.y/T);j*T<V.y+r.height/V.s;j++)soll.add(k+'_'+i+'_'+j);
@@ -460,9 +461,13 @@ function feldwahl(){if(modus)return;const l=von(E.kunde).concat(E.felder.map(fel
  $('feldwahl').innerHTML=l.map(f=>`<button data-id="${f.id}" aria-pressed="${E.felder.includes(f.id)}">${esc([name(f),z(f.ha)+' ha'].filter(Boolean).join(' · '))}</button>`).join('')}
 $('feldwahl').onclick=e=>{const t=e.target.closest('button');if(t){V=null;tippe(t.dataset.id)}};
 function stand(){const laed=[...ZELLEN.values()].includes('laedt');if(Date.now()<wfsAus&&!E.felder.length&&!D.ohneKarte)return $('stand').textContent='Flächendienst vom Land gerade nicht erreichbar';if(laed&&(modus||!E.felder.length))return $('stand').textContent='Lädt Flächen …';if(V&&V.s<.16&&(modus||!E.felder.length))return $('stand').textContent='Näher heranzoomen für die Schläge';if(modus){const l=von(zk);return $('stand').textContent=l.length?`${zahl(l.length)}: ${z(summe(l))} ha`:'Schläge antippen'}const n=E.felder.length;$('stand').textContent=n?`${n===1?'1 Schlag':n+' Schläge'}: ${z(flaeche())} ha`:'Auf den Schlag tippen'}
-function tippe(id){if(bearb)return bearbTipp(id);if(modus)return ordne(id);const g=D.felder[id]?.kunde;if(g&&g!==E.kunde&&!E.felder.includes(id))melde(`Dieser Schlag gehört zu ${g}`);
+function tippe(id){if(bearb)return bearbTipp(id);if(modus)return antippen(id);const g=D.felder[id]?.kunde;if(g&&g!==E.kunde&&!E.felder.includes(id))melde(`Dieser Schlag gehört zu ${g}`);
  E.felder=E.felder.includes(id)?E.felder.filter(x=>x!==id):E.felder.concat(id);$('ha').value=E.felder.length?z(flaeche()):'';merke();stand();karte()}
-function ordne(id){const vor=JSON.stringify(D),alt=D.felder[id];if(alt?.kunde===zk){delete D.felder[id];if(!feld(id).g.length)D.weg.push(id);else if(/^n/.test(id)&&!D.jobs.some(j=>j.felder.includes(id))&&!D.eigene.some(x=>x.aus?.includes(id)))D.eigene=D.eigene.filter(x=>x.id!==id);melde('Zuordnung entfernt',vor)}else{behalte(id);frischF=[id,...frischF.filter(x=>x!==id)];D.felder[id]={kunde:zk,name:alt?.name||''};if(alt)melde(`Jetzt bei ${zk}, vorher ${alt.kunde}`,vor)}sichern();baue();flaechen()}
+/* Karte in den Einstellungen: ein Schlag, der schon dazugehört, wird nur gezeigt, nie entfernt */
+let gezeigt=null;
+function antippen(id){const x=D.felder[id];if(x?.kunde===zk){gezeigt=id;flaechen();return melde(`${name(feld(id))||'Noch ohne Namen'}, ${z(feld(id).ha)} ha. Steht oben in der Liste`)}
+ if(x&&!confirm(`${x.name||'Dieser Schlag'} gehört zu ${x.kunde}. Zu ${zk} verschieben?`))return;gezeigt=null;ordne(id)}
+function ordne(id){const vor=JSON.stringify(D),alt=D.felder[id];if(alt?.kunde===zk){delete D.felder[id];if(!feld(id).g.length)D.weg.push(id);else if(/^n/.test(id)&&!D.jobs.some(j=>j.felder.includes(id))&&!D.eigene.some(x=>x.aus?.includes(id)))D.eigene=D.eigene.filter(x=>x.id!==id);melde('Zuordnung entfernt',vor)}else{behalte(id);frischF=[id,...frischF.filter(x=>x!==id)];D.felder[id]={kunde:zk,name:alt?.name||''};melde(alt?`Jetzt bei ${zk}, vorher ${alt.kunde}`:`${z(feld(id).ha)} ha zu ${zk} hinzugefügt`,vor)}sichern();baue();flaechen()}
 /* Teilen und zusammenlegen */
 const PC=()=>window.polygonClipping;
 function halb(q){const n=q.length-1,ri=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l*4000,(b[1]-a[1])/l*4000]},A=ri(q[1],q[0]),B=ri(q[n-1],q[n]),g=ri(q[0],q[n]),a=[q[0][0]+A[0],q[0][1]+A[1]],b=[q[n][0]+B[0],q[n][1]+B[1]],w=[-g[1]*3,g[0]*3];return[[a,...q.slice(1,-1),b,[b[0]+w[0],b[1]+w[1]],[a[0]+w[0],a[1]+w[1]]]]}
@@ -501,13 +506,13 @@ $('pgerade').onclick=()=>{bearb.p=[bearb.p[0],bearb.p.at(-1)];teile()};
 $('palt').onclick=()=>{const f=feld(bearb.id);tausche([f.id],f.aus.map(i=>({id:i,name:D.felder[i]?.name||''})),'Wieder getrennt')};
 /* Ohne Namen zuerst, zuletzt angetippt ganz oben. Danach nach Namen. */
 let frischF=[];
-const sortiert=l=>{const n=f=>{const i=frischF.indexOf(f.id);return i<0?1e6:i};return[...l].sort((a,b)=>!name(a)!==!name(b)?(name(a)?1:-1):name(a)?name(a).localeCompare(name(b),'de',{numeric:true}):n(a)-n(b))};
+const sortiert=l=>{const n=f=>{const i=frischF.indexOf(f.id);return i<0?1e6:i};return[...l].sort((a,b)=>(b.id===gezeigt)-(a.id===gezeigt)||!name(a)!==!name(b)?(name(a)?1:-1):name(a)?name(a).localeCompare(name(b),'de',{numeric:true}):n(a)-n(b))};
 function flaechen(){if(!D.kunden.includes(zk))zk=null;$('blist').hidden=!!zk;$('bdetail').hidden=!zk;
  if(!zk){$('zwahl').innerHTML=D.kunden.map(k=>{const l=von(k);return`<button data-k="${esc(k)}">${esc(k)}<span>${l.length?zahl(l.length)+'<br>'+z(summe(l))+' ha':'noch keine<br>Schläge'}</span></button>`}).join('');return}
  const l=von(zk);$('bname').value=zk;
  $('ztext').textContent=l.length?`${zk}: ${zahl(l.length)}, ${z(summe(l))} ha`:`${zk} hat noch keine Schläge. ${D.ohneKarte?'Leg sie unten an.':'Tippe sie auf der Karte an oder leg sie unten an.'}`;
- $('zliste').innerHTML=sortiert(l).map(f=>`<div class="feld"><div><input data-id="${f.id}" maxlength="60" value="${esc(name(f))}" placeholder="Name eingeben" aria-label="Name für ${z(f.ha)} ha ${esc(f.k)}">${f.g.length||D.ohneKarte?`<small>${esc(f.k)}</small>`:`<button class="legen" data-karte="${f.id}">Auf die Karte legen</button>`}</div><span>${z(f.ha)} ha</span><button data-id="${f.id}">Entfernen</button></div>`).join('');bearbZeige();karte();stand()}
-const waehle=k=>{zk=k;bearb=null;V=null;$('meldung').hidden=true;flaechen();$('flaechen').scrollTop=0};
+ $('zliste').innerHTML=sortiert(l).map(f=>`<div class="feld${f.id===gezeigt?' gezeigt':''}"><div><input data-id="${f.id}" maxlength="60" value="${esc(name(f))}" placeholder="Name eingeben" aria-label="Name für ${z(f.ha)} ha ${esc(f.k)}">${f.g.length||D.ohneKarte?`<small>${esc(f.k)}</small>`:`<button class="legen" data-karte="${f.id}">Auf die Karte legen</button>`}</div><span>${z(f.ha)} ha</span><button data-id="${f.id}">Entfernen</button></div>`).join('');bearbZeige();karte();stand()}
+const waehle=k=>{zk=k;gezeigt=null;bearb=null;V=null;$('meldung').hidden=true;flaechen();$('flaechen').scrollTop=0};
 $('zwahl').onclick=e=>{const t=e.target.closest('button');if(t)waehle(t.dataset.k)};$('bzurueck').onclick=()=>waehle(null);
 $('zneuok').onclick=()=>{const n=$('zneu').value.trim();if(!n)return $('zneu').focus();const da=finde(D.kunden,n);if(!da)D.kunden.push(n);sichern();$('zneu').value='';waehle(da||n)};
 $('bname').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
@@ -519,9 +524,9 @@ const zeileLesen=t=>{t=t.replace(/\u00a0/g,' ').trim();const m=/^(.*?)[\s;:|,\-�
 $('mlok').onclick=()=>{const rest=[],vor=JSON.stringify(D);let neu=0,gleich=0;for(const t of $('mliste').value.split(/\r?\n/)){if(!t.trim())continue;const x=zeileLesen(t);if(!x){rest.push(t);continue}if(von(zk).concat(D.eigene.filter(f=>D.felder[f.id]?.kunde===zk)).some(f=>name(f).toLowerCase()===x[0].toLowerCase()&&f.ha===x[1])){gleich++;continue}const id='m'+neuId();D.eigene.push({id,k:'',ha:x[1],g:[]});D.felder[id]={kunde:zk,name:x[0]};neu++}
  $('mliste').value=rest.join('\n');sichern();baue();flaechen();const w=n=>n===1?'1 Zeile':n+' Zeilen';melde(neu||gleich||rest.length?[neu?zahl(neu)+' angelegt':'',gleich?`${gleich} schon vorhanden`:'',rest.length?w(rest.length)+' nicht erkannt, steht noch im Feld':''].filter(Boolean).join(', '):'Bitte erst eine Liste einfügen',neu?vor:null)};
 $('mha').onkeydown=e=>{if(e.key==='Enter')$('mok').click()};
-$('zliste').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.karte){bearb={verk:t.dataset.karte};flaechen();$('flaechen').scrollTop=$('fkarte').offsetTop-12}else ordne(t.dataset.id)};
+$('zliste').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.karte){bearb={verk:t.dataset.karte};flaechen();$('flaechen').scrollTop=$('fkarte').offsetTop-12}else{const n=name(feld(t.dataset.id));if(!n||confirm(`${n} wirklich entfernen?`)){gezeigt=null;ordne(t.dataset.id)}}};
 /* Erst umsortieren, wenn man mit dem Benennen fertig ist, damit beim Tippen nichts springt */
-$('zliste').addEventListener('focusout',()=>setTimeout(()=>{if(!modus||bearb||P.size||$('zliste').contains(document.activeElement))return;const l=$('zliste');sortiert(von(zk)).forEach((f,i)=>{const z=[...l.children].find(e=>e.querySelector('input')?.dataset.id===f.id);if(z&&l.children[i]!==z)l.insertBefore(z,l.children[i])})},350));
+$('zliste').addEventListener('focusout',()=>setTimeout(()=>{if(!modus||bearb||P.size||$('zliste').contains(document.activeElement))return;const l=$('zliste');gezeigt=null;l.querySelector('.gezeigt')?.classList.remove('gezeigt');sortiert(von(zk)).forEach((f,i)=>{const z=[...l.children].find(e=>e.querySelector('input')?.dataset.id===f.id);if(z&&l.children[i]!==z)l.insertBefore(z,l.children[i])})},350));
 $('zliste').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('zliste').oninput=e=>{const f=D.felder[e.target.dataset.id];if(f){$('meldung').hidden=true;f.name=e.target.value.trim();sichern();karte()}};
 const P=new Map();let weg=0,ziel=null,einzeln=true,griff=null;
