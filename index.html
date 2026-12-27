@@ -73,6 +73,12 @@ nav button:active .pi{transform:scale(.92)}
 nav button.on{color:var(--ac);background:transparent}
 nav button.on .pi{background:var(--ac2)}
 nav button.on .ic{stroke-width:2.2}
+
+/* Einstellungen: kompakte Felder nebeneinander */
+#set .sh{font-size:1.05rem;margin:0 0 8px}#set details>summary.sh{cursor:pointer;font-weight:700;color:var(--tx)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:4px 0 10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}.fld label{font-size:.86rem;font-weight:600;display:flex;flex-direction:column;gap:1px}
+.fld label .mu{font-size:.72rem;font-weight:400}.fld input{width:100%;margin:0;box-sizing:border-box}
 /* Kopf: Zeichen (Zahnrad, Flamme, 2009) links, Name rechts – tagsüber und nachts gleich */
 .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 4px}
 .brand h1{font-size:1.55rem;letter-spacing:.01em;margin:0;white-space:nowrap}
@@ -372,39 +378,45 @@ details.emrow>summary{list-style:none;cursor:pointer;display:block;color:inherit
 <div id="devlist"><p class="mu">Wird geladen …</p></div>
 <button class="g" id="devall">Alle Geräte abmelden</button>
 </div>
-<div class="card" id="set">
-<h2>Substrate</h2>
+<div id="set">
+<details class="card" open><summary class="sh">🌾 Substrate</summary>
 <p class="mu">Biogasertrag in m³ pro t Frischmasse, Methangehalt in %, Preis in € pro t. Bitte mit euren Laborwerten anpassen.</p>
 <div id="params"></div>
 <button class="g" id="addsub">＋ Weiteres Substrat hinzufügen</button>
-<h3>Anlage &amp; Preise</h3>
-<div class="row"><label for="prc">Strompreis (ct/kWh)</label><input id="prc" type="text" inputmode="decimal"></div>
-<div class="row"><label for="vf">Netz-Anteil der e2m-Planung (%)<div class="mu">Planung (Erzeugung) → Netzanschluss, bei euch ca. 97,33 %</div></label><input id="vf" type="text" inputmode="decimal"></div>
-<div class="row"><label for="pinst">Installierte Leistung (kW)</label><input id="pinst" type="text" inputmode="decimal"></div>
-<div class="row"><label for="wd">Mindestanteil Wirtschaftsdünger (%)</label><input id="wd" type="text" inputmode="decimal"></div>
-<h3>Gasspeicher &amp; Motoren</h3>
-<div class="row"><label for="gsH">Gashaube (m³)</label><input id="gsH" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="gsS">Gassack (m³)</label><input id="gsS" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="wxOrt">Wetter-Standort (Breite; Länge)<div class="mu">für Außentemperatur &amp; Luftdruck im Gasfluss – leer = Möhnesee</div></label><input id="wxOrt" type="text" inputmode="decimal" autocomplete="off" placeholder="51,497; 8,128"></div>
-<button class="g" id="wxGps" type="button">📍 Hier bin ich – Standort vom Handy übernehmen</button><p class="mu" id="wxMsg" style="margin:4px 0 8px"></p>
-<div class="row" hidden><label for="gsZ">Ziel-Füllstand morgens (%)<div class="mu">darüber: mehr anmelden, darunter: weniger</div></label><input id="gsZ" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="mk1">Motor 1 angemeldet (kW)</label><input id="mk1" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="mk2">Motor 2 angemeldet (kW)</label><input id="mk2" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<h3>Mist-Lagerung</h3>
-<div class="row"><label for="mistV">Energieverlust gelagerter Mist (% pro Woche)<div class="mu">ab der 2. Woche, höchstens 30 %; 0 = aus. Gilt für Mist mit erfassten Lieferungen.</div></label><input id="mistV" type="text" inputmode="decimal"></div>
-<h3>Dosierer</h3>
-<div class="row"><label for="dmg">Menge pro Fütterung (kg)<div class="mu">leer = keine Füllmenge anzeigen</div></label><input id="dmg" type="text" inputmode="numeric" pattern="[0-9]*"></div>
-<div class="row"><label for="dint">Intervall (Stunden)</label><input id="dint" type="text" inputmode="decimal"></div>
-<div class="row"><label for="dst">Erste Fütterung am Tag</label><input id="dst" type="time"></div>
-<h3>Berechnung</h3>
+</details>
+<div class="card"><h2 class="sh">⚡ Anlage &amp; Preise</h2><div class="g2">
+<div class="fld"><label for="prc">Strompreis<span class='mu'>ct/kWh</span></label><input id="prc" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="pinst">Installierte Leistung<span class='mu'>kW</span></label><input id="pinst" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="vf">Netz-Anteil e2m-Planung<span class='mu'>% · bei euch ca. 97,33</span></label><input id="vf" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="wd">Mindestanteil Wirtschaftsdünger<span class='mu'>%</span></label><input id="wd" type="text" inputmode="decimal"></div>
+</div></div>
+<div class="card"><h2 class="sh">🔥 Gasspeicher &amp; Motoren</h2><div class="g2">
+<div class="fld"><label for="gsH">Gashaube<span class='mu'>m³ netto</span></label><input id="gsH" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="gsS">Gassack<span class='mu'>m³</span></label><input id="gsS" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="mk1">Motor 1 angemeldet<span class='mu'>kW</span></label><input id="mk1" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="mk2">Motor 2 angemeldet<span class='mu'>kW</span></label><input id="mk2" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+</div>
+<div class="row" hidden><label for="gsZ">Ziel-Füllstand morgens (%)</label><input id="gsZ" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld" style="margin-top:4px"><label for="wxOrt">Wetter-Standort<span class="mu">Breite; Länge – leer = Möhnesee</span></label><div style="display:flex;gap:8px"><input id="wxOrt" type="text" inputmode="decimal" autocomplete="off" placeholder="51,497; 8,128" style="flex:1;min-width:0"><button class="g" id="wxGps" type="button" style="flex:0 0 auto;width:auto;margin:0;padding:8px 12px">📍 Hier</button></div></div><p class="mu" id="wxMsg" style="margin:4px 0 0"></p>
+</div>
+<div class="card"><h2 class="sh">🌽 Dosierer &amp; Mist</h2><div class="g2">
+<div class="fld"><label for="dmg">Menge pro Fütterung<span class='mu'>kg · leer = aus</span></label><input id="dmg" type="text" inputmode="numeric" pattern="[0-9]*"></div>
+<div class="fld"><label for="dint">Intervall<span class='mu'>Stunden</span></label><input id="dint" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="dst">Erste Fütterung<span class='mu'>Uhrzeit</span></label><input id="dst" type="time"></div>
+<div class="fld"><label for="mistV">Verlust gelagerter Mist<span class='mu'>% pro Woche · 0 = aus</span></label><input id="mistV" type="text" inputmode="decimal"></div>
+</div></div>
+<details class="card"><summary class="sh">🧮 Berechnung</summary>
 <p class="mu" id="calst"></p>
 <button class="g" id="calnew" style="margin:0 0 10px">↻ Abgleich ab heute neu starten</button>
-<div class="row"><label for="kal">Kalibrierfaktor</label><input id="kal" type="text" inputmode="decimal"></div>
-<div class="row"><label for="hu">Methan-Heizwert (kWh/m³)</label><input id="hu" type="text" inputmode="decimal"></div>
-<div class="row"><label for="eta">Wirkungsgrad el. (%)</label><input id="eta" type="text" inputmode="decimal"></div>
-<div class="row"><label for="etat">Wirkungsgrad th. (%)</label><input id="etat" type="text" inputmode="decimal"></div>
+<div class="g2">
+<div class="fld"><label for="kal">Kalibrierfaktor<span class='mu'>1 = Standard</span></label><input id="kal" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="hu">Methan-Heizwert<span class='mu'>kWh/m³</span></label><input id="hu" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="eta">Wirkungsgrad el.<span class='mu'>%</span></label><input id="eta" type="text" inputmode="decimal"></div>
+<div class="fld"><label for="etat">Wirkungsgrad th.<span class='mu'>%</span></label><input id="etat" type="text" inputmode="decimal"></div>
+</div>
 <button class="g" id="reset">Auf Standard zurücksetzen</button>
-<p class="mu" style="text-align:center;margin-top:14px">App-Version 3.31 · 03.11.2026</p>
+</details>
+<p class="mu" id="setver" style="text-align:center;margin:6px 0 14px"></p>
 </div>
 </div>
 <div id="te" class="pane" hidden>
@@ -449,7 +461,7 @@ const $=id=>document.getElementById(id);
 /* ▼▼▼ Bei GitHub-Version: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) ▼▼▼ */
 const API_URL="https://script.google.com/macros/s/AKfycbwB_pjO75izEGA0goq6pfTlWC1g2580q7hX7QuEeZ-hggTeKylLOBgXNlIS5Di197ouGQ/exec";
 /* ▲▲▲ */
-const APPV="4.30";
+const APPV="4.31";setTimeout(()=>{try{document.getElementById("setver").textContent="App-Version "+APPV}catch(e){}},0);
 const GAS=!!(window.google&&google.script&&google.script.run);
 const GS=GAS||/^https:\/\/script\.google\.com\//.test(API_URL);
 const URLKEY=/*KEY_AUS_LINK*/"",URLPIN=/*PIN_AUS_LINK*/"";let pin=URLKEY||URLPIN;if(!pin){try{pin=localStorage.getItem("bg_key")||localStorage.getItem("bg_pin")||""}catch(e){}}let asking=false,appUrl="";
